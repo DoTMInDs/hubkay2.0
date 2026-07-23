@@ -10,7 +10,7 @@ def send_welcome_email(user):
     """
     domain = getattr(settings, 'DOMAIN', None)
     if not domain:
-        domain = 'hubkay.onrender.com'
+        domain = 'hubkay2-0.vercel.app'
     subject = 'Welcome to HubKay - Your Account Has Been Created!'
     
     # HTML version of the email

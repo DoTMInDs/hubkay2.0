@@ -56,14 +56,14 @@ AUTO_LOGOUT_DELAY = 900  # 15 minutes (in seconds)
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
-ALLOWED_HOSTS = [host.strip() for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1],hubkay.onrender.com').split(',')]
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1],hubkay2-0.vercel.app').split(',')]
 if '.vercel.app' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('.vercel.app')
 
 CORS_ALLOW_ALL_ORIGINS = DEBUG  # Only allow all origins in debug mode
 if not DEBUG:
     CORS_ALLOWED_ORIGINS = [
-        'https://hubkay.onrender.com',
+        'https://hubkay2-0.vercel.app',
         'https://*.vercel.app',
     ]
 
@@ -72,7 +72,7 @@ if csrf_trusted:
     CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_trusted.split(',') if origin.strip()]
 else:
     CSRF_TRUSTED_ORIGINS = [
-        'https://hubkay.onrender.com',
+        'https://hubkay2-0.vercel.app',
         'https://*.vercel.app',
     ]
 
@@ -257,7 +257,7 @@ DEFAULT_FROM_EMAIL =  os.getenv('DEFAULT_FROM_EMAIL')
 PAYSTACK_SECRET_KEY = os.getenv('PAYSTACK_SECRET_KEY', 'sk_test_...')
 PAYSTACK_PUBLIC_KEY = os.getenv('PAYSTACK_PUBLIC_KEY', 'pk_test_...')
 
-DOMAIN = 'hubkay.onrender.com'
+DOMAIN = 'hubkay2-0.vercel.app'
 SITE_NAME = 'HubKay'
 
 PWA_APP_NAME = 'Hubkay'

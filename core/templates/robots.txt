@@ -8,4 +8,4 @@ Disallow: /checkout/process/
 Disallow: /api/
 
 # Sitemap
-Sitemap: https://hubkay.onrender.com/sitemap.xml
+Sitemap: https://hubkay2-0.vercel.app/sitemap.xml
