@@ -4,10 +4,19 @@ from django.urls import reverse
 from core.models import Product, Category
 from merchant.models import Seller
 from django.contrib.auth import get_user_model
+from django.conf import settings
+from django.contrib.sites.models import Site
 
 User = get_user_model()
 
-class StaticViewSitemap(sitemaps.Sitemap):
+class BaseSitemap(sitemaps.Sitemap):
+    def get_urls(self, site=None, **kwargs):
+        domain = getattr(settings, 'DOMAIN', 'hubkay2-0.vercel.app')
+        site = Site(domain=domain, name=domain)
+        return super().get_urls(site=site, **kwargs)
+
+
+class StaticViewSitemap(BaseSitemap):
     priority = 0.8
     changefreq = 'daily'
 
@@ -30,7 +39,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
         return reverse(item)
 
 
-class ProductSitemap(sitemaps.Sitemap):
+class ProductSitemap(BaseSitemap):
     changefreq = 'weekly'
     priority = 0.9
 
@@ -44,7 +53,7 @@ class ProductSitemap(sitemaps.Sitemap):
         return reverse('product-detail', kwargs={'product_id': obj.pk})
 
 
-class CategorySitemap(sitemaps.Sitemap):
+class CategorySitemap(BaseSitemap):
     changefreq = 'monthly'
     priority = 0.7
 
@@ -55,7 +64,7 @@ class CategorySitemap(sitemaps.Sitemap):
         return reverse('all-product', kwargs={'category_id': obj.pk})
 
 
-class SellerSitemap(sitemaps.Sitemap):
+class SellerSitemap(BaseSitemap):
     changefreq = 'weekly'
     priority = 0.6
 
