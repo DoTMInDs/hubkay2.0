@@ -22,7 +22,8 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 LOGS_DIR = BASE_DIR / 'logs'
-LOGS_DIR.mkdir(exist_ok=True)
+if os.environ.get('VERCEL') != '1':
+    LOGS_DIR.mkdir(exist_ok=True)
 
 # Environment variable validation
 def get_env_var(var_name: str, default: str = None, required: bool = False) -> str:
@@ -157,20 +158,29 @@ WSGI_APPLICATION = 'hubkay.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if os.environ.get('VERCEL') == '1':
+    import shutil
+    src_db = BASE_DIR / 'db.sqlite3'
+    dst_db = Path('/tmp') / 'db.sqlite3'
+    if src_db.exists() and not dst_db.exists():
+        try:
+            shutil.copy2(src_db, dst_db)
+        except Exception:
+            pass
+    
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': dst_db if dst_db.exists() else src_db,
+        }
     }
-}
-
-# DATABASES = {
-#     'default': dj_database_url.config(
-#         # Replace this value with your local database's connection string.
-#         default='postgresql://postgres:postgres@localhost:5432/hubkay',
-#         conn_max_age=600
-#     )
-# }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 LOGIN_REDIRECT_URL = 'home'
 LOGIN_URL = 'login'
@@ -337,6 +347,9 @@ else:
 
 
 # Logging configuration
+IS_VERCEL = os.environ.get('VERCEL') == '1'
+
+# Logging configuration
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -351,13 +364,6 @@ LOGGING = {
         },
     },
     'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': str(LOGS_DIR / 'django.log'),  # Convert to string for Windows
-            'formatter': 'verbose',
-            'mode': 'a',  # Append mode
-        },
         'console': {
             'level': 'DEBUG' if DEBUG else 'INFO',
             'class': 'logging.StreamHandler',
@@ -365,21 +371,33 @@ LOGGING = {
         },
     },
     'root': {
-        'handlers': ['console', 'file'],
+        'handlers': ['console'],
         'level': 'INFO',
     },
     'loggers': {
         'django': {
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'level': 'INFO',
             'propagate': False,
         },
         'django.security': {
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'level': 'WARNING',
             'propagate': False,
         },
     },
 }
+
+if not IS_VERCEL:
+    LOGGING['handlers']['file'] = {
+        'level': 'INFO',
+        'class': 'logging.FileHandler',
+        'filename': str(LOGS_DIR / 'django.log'),  # Convert to string for Windows
+        'formatter': 'verbose',
+        'mode': 'a',  # Append mode
+    }
+    LOGGING['root']['handlers'].append('file')
+    LOGGING['loggers']['django']['handlers'].append('file')
+    LOGGING['loggers']['django.security']['handlers'].append('file')
 
 

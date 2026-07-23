@@ -6,21 +6,6 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    try:
-        req_path = os.path.join(os.path.dirname(__file__), 'requirements.txt')
-        if os.path.exists(req_path):
-            with open(req_path, 'rb') as f:
-                content = f.read()
-            if content.startswith(b'\xff\xfe') or content.startswith(b'\xfe\xff'):
-                text = content.decode('utf-16')
-                # Clean up any potential NUL bytes or weird spacing
-                text = text.replace('\x00', '')
-                with open(req_path, 'w', encoding='utf-8') as f:
-                    f.write(text)
-                print(">>> Automatically converted requirements.txt from UTF-16 to UTF-8.")
-    except Exception as e:
-        print(f">>> Failed to convert requirements.txt: {e}")
-
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'hubkay.settings')
     try:
         from django.core.management import execute_from_command_line
