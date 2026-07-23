@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Sitemap - HubKay{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">HubKay Sitemap</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h2 class="text-xl font-semibold mb-2">Overview</h2>
+            <p class="text-gray-600 mb-2">Total Products: {{ total_products }}</p>
+            <p class="text-gray-600 mb-2">Total Categories: {{ total_categories }}</p>
+            <p class="text-gray-600 mb-2">Total Sellers: {{ total_sellers }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Static Pages -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-semibold mb-4 text-blue-600">Main Pages</h2>
+            <ul class="space-y-2">
+                <li><a href="{% url 'home' %}" class="text-blue-500 hover:underline">Home</a></li>
+                <li><a href="{% url 'all-product' %}" class="text-blue-500 hover:underline">All Products</a></li>
+                <li><a href="{% url 'login' %}" class="text-blue-500 hover:underline">Login</a></li>
+                <li><a href="{% url 'signup' %}" class="text-blue-500 hover:underline">Sign Up</a></li>
+                <li><a href="{% url 'manage-product' %}" class="text-blue-500 hover:underline">Sellers Directory</a></li>
+                <li><a href="{% url 'become-seller' %}" class="text-blue-500 hover:underline">Become a Seller</a></li>
+            </ul>
+        </div>
+
+        <!-- Categories -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-semibold mb-4 text-green-600">Product Categories</h2>
+            <ul class="space-y-2">
+                {% for category in categories %}
+                <li>
+                    <a href="{% url 'all-product' %}?category={{ category.id }}" class="text-green-500 hover:underline">
+                        {{ category.name }} ({{ category.product_count }})
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- User Pages -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-semibold mb-4 text-purple-600">Account & Orders</h2>
+            <ul class="space-y-2">
+                <li><a href="" class="text-purple-500 hover:underline">My Profile</a></li>
+                <li><a href="" class="text-purple-500 hover:underline">Order History</a></li>
+                <li><a href="" class="text-purple-500 hover:underline">Shopping Cart</a></li>
+                <li><a href="" class="text-purple-500 hover:underline">Checkout</a></li>
+                <li><a href="" class="text-purple-500 hover:underline">Payment History</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="mt-8 bg-white p-6 rounded-lg shadow">
+        <h2 class="text-xl font-semibold mb-4 text-orange-600">Latest Products</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% comment %} {% for product in products %}
+            <div class="border p-3 rounded">
+                <a href="{% url 'product-detail' product.pk %}" class="text-orange-500 hover:underline font-medium">
+                    {{ product.name }}
+                </a>
+                <p class="text-sm text-gray-500 mt-1">
+                    Price: ${{ product.price }} | 
+                    Category: {{ product.category.name }}
+                </p>
+            </div>
+            {% endfor %} {% endcomment %}
+        </div>
+        <div class="mt-4 text-center">
+            <a href="" class="text-blue-500 hover:underline">View All Products →</a>
+        </div>
+    </div>
+
+    <!-- Sellers Section -->
+    <div class="mt-8 bg-white p-6 rounded-lg shadow">
+        <h2 class="text-xl font-semibold mb-4 text-red-600">Featured Sellers</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% comment %} {% for seller in sellers|slice:":6" %}
+            <div class="border p-3 rounded">
+                <a href="{% url 'seller_profile' seller.user.username %}" class="text-red-500 hover:underline font-medium">
+                    {{ seller.store_name }}
+                </a>
+                <p class="text-sm text-gray-500 mt-1">{{ seller.bio|truncatechars:80 }}</p>
+            </div>
+            {% endfor %} {% endcomment %}
+        </div>
+        <div class="mt-4 text-center">
+            {% comment %} <a href="{% url 'manage-product' %}" class="text-blue-500 hover:underline">View All Sellers →</a> {% endcomment %}
+        </div>
+    </div>
+
+    <!-- XML Sitemap Link -->
+    <div class="mt-8 p-4 bg-gray-100 rounded text-center">
+        <p class="text-gray-600">
+            For search engines: 
+            <a href="" class="text-blue-500 font-medium hover:underline">XML Sitemap</a> | 
+            <a href="" class="text-blue-500 font-medium hover:underline">robots.txt</a>
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+            Last updated: 
+        </p>
+    </div>
+</div>
+{% endblock %}

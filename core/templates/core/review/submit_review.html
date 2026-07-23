@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+<div class="flex flex-col items-center justify-center min-h-screen bg-gray-50 px-4 mt-[-50px]">
+  <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-4 text-center">Submit Your Review</h2>
+    <form method="post" class="space-y-4" id="reviewForm">
+      {% csrf_token %}
+      <div>
+        <label for="id_rating" class="block mb-1 text-sm font-medium text-gray-700">Rating</label>
+        <select id="id_rating" name="rating" class="block w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+          <option value="">Select a rating</option>
+          <option value="1">1 - Poor</option>
+          <option value="2">2 - Fair</option>
+          <option value="3">3 - Good</option>
+          <option value="4">4 - Very Good</option>
+          <option value="5">5 - Excellent</option>
+        </select>
+      </div>
+      <div>
+        <label for="id_comment" class="block mb-1 text-sm font-medium text-gray-700">Comment</label>
+        <textarea id="id_comment" name="comment" rows="4" placeholder="Write your review here..." class="block w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+      </div>
+      <button type="submit" id="submitBtn"
+        class="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+        <svg class="w-5 h-5 mr-2 animate-spin hidden" id="loadingIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+        </svg>
+        Submit Review
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+  // Show loading spinner on submit
+  document.getElementById('reviewForm').addEventListener('submit', function() {
+    document.getElementById('loadingIcon').classList.remove('hidden');
+    document.getElementById('submitBtn').setAttribute('disabled', 'disabled');
+  });
+</script>
+{% include "core/partials/footer.html" %}
+{% endblock %}

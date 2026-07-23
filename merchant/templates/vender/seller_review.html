@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}My Reviews {% endblock %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+<main class="my-[1rem] md:flex-row flex-col flex w-full gap-[1rem] md:w-[80%] lg:w-[60%] m-auto">
+    <div class="w-full">
+        <div class="bg-white rounded-lg shadow-md p-6 mt-[2rem] sm:mt-0 mb-[5rem] sm:mb-0">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-slate-700 ">My Reviews</h1>
+                <p class="text-slate-500">These are the reviews made on your products</p>
+            </div>
+            {% if reviews %}
+                <div class="space-y-6">
+                    {% for review in reviews %}
+                    <div class="border-b border-slate-200 pb-6 last:border-0">
+                        <div class="flex items-start gap-4">
+                            <div class="w-16 h-16 rounded overflow-hidden">
+                                <img src="{{ review.product.image.url }}" alt="{{ review.product.name }}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-semibold text-slate-800">{{ review.product.name }}</h3>
+                                    <div class="flex items-center text-amber-500">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p class="text-slate-600 text-sm mt-1">By @{{review.user.username}} on {{ review.created_at|date:"F j, Y" }}</p>
+                                <p class="text-slate-700 mt-2">{{ review.comment }}</p>
+                                
+                                <div class="mt-3 flex gap-3">
+                                    <button type="button" data-modal-target="delete-review-modal-{{review.id}}" data-modal-toggle="delete-review-modal-{{review.id}}" class="flex items-center gap-[0.5rem] text-red-600 hover:text-red-800">
+                                       <svg width="24" height="24" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M3.5 3.5L4.125 13.5C4.15469 14.0778 4.575 14.5 5.125 14.5H10.875C11.4272 14.5 11.8397 14.0778 11.875 13.5L12.5 3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M2.5 3.5H13.5H2.5Z" fill="currentColor"/>
+                                            <path d="M2.5 3.5H13.5" stroke="currentColor" stroke-miterlimit="10" stroke-linecap="round"/>
+                                            <path d="M6 3.5V2.25C5.99971 2.15143 6.01891 2.05377 6.0565 1.96265C6.09409 1.87152 6.14932 1.78873 6.21903 1.71903C6.28873 1.64933 6.37152 1.59409 6.46265 1.55651C6.55377 1.51892 6.65143 1.49971 6.75 1.5H9.25C9.34857 1.49971 9.44623 1.51892 9.53735 1.55651C9.62848 1.59409 9.71127 1.64933 9.78097 1.71903C9.85068 1.78873 9.90591 1.87152 9.9435 1.96265C9.98109 2.05377 10.0003 2.15143 10 2.25V3.5M8 5.5V12.5M5.75 5.5L6 12.5M10.25 5.5L10 12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        Delete
+                                    </button>
+                                </div>
+                                <div id="delete-review-modal-{{review.id}}" tabindex="-1" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                                    <div class="relative p-4 w-full max-w-md max-h-full">
+                                        <div class="relative bg-white rounded-lg shadow-sm ">
+                                            <button type="button" class="absolute top-3 end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center " data-modal-hide="delete-review-modal-{{review.id}}">
+                                                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                                                </svg>
+                                                <span class="sr-only">Close modal</span>
+                                            </button>
+                                            <form method="POST" action="{% url 'delete_review' review.id %}" class="inline">
+                                                {% csrf_token %}
+                                                <div class="p-4 md:p-5 text-center">
+                                                    <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+                                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                                                    </svg>
+                                                    <h3 class="mb-5 text-lg font-normal text-gray-500 ">Are you sure you want to delete this product?</h3>
+                                                    <button type="submit" class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center">
+                                                        Yes, I'm sure
+                                                    </button>
+                                                    <button data-modal-hide="delete-review-modal-{{review.id}}" type="button" class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 ">No, cancel</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-10">
+                    <i class="far fa-comment-dots text-4xl text-slate-300 mb-4"></i>
+                    <p class="text-slate-500">You haven't written any reviews yet.</p>
+                    <a href="{% url 'all-product' %}" class="mt-4 inline-block text-sm text-amber-600 hover:text-amber-800">
+                        Browse products to review
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div> 
+</main>
+
+
+{% include "core/partials/footer.html" %}
+{% endblock %}

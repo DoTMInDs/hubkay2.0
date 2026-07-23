@@ -1,0 +1,310 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %}Checkout - HubKay{% endblock  %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="max-w-7xl mx-auto w-full px-2 sm:px-4 pb-32 min-h-screen">
+    <!-- Checkout Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl p-5 mb-4 text-center">
+        <h1 class="text-2xl font-bold mb-1">Complete Your Order</h1>
+        <p class="text-base opacity-90">Review your details and confirm your purchase</p>
+    </div>
+
+    <!-- Step Indicators -->
+    <div class="flex items-center justify-center gap-2 mb-6">
+        <div class="flex flex-col items-center">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center bg-green-500 text-white font-bold mb-1">✓</span>
+            <span class="text-xs text-green-600 font-semibold">Cart</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-blue-200 mx-1"></div>
+        <div class="flex flex-col items-center">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center bg-blue-500 text-white font-bold mb-1">2</span>
+            <span class="text-xs text-blue-600 font-semibold">Checkout</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-blue-200 mx-1"></div>
+        <div class="flex flex-col items-center">
+            <span class="w-9 h-9 rounded-full flex items-center justify-center bg-gray-200 text-gray-400 font-bold mb-1">3</span>
+            <span class="text-xs text-gray-400 font-semibold">Confirmation</span>
+        </div>
+    </div>
+
+    {% if cart and cart.order_products.count > 0 %}
+    <div class="flex flex-col md:flex-row w-full gap-4">
+        <!-- Checkout Form -->
+        <div class="flex flex-col gap-4 w-full">
+            <!-- Customer Address -->
+            <div class="bg-white rounded-xl shadow-md animate-fade-in">
+                <div class="flex items-center gap-3 px-4 py-3 border-b">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-500 text-white text-lg">👤</span>
+                    <h2 class="font-semibold text-base text-slate-800">Delivery Address</h2>
+                </div>
+                <div class="px-4 py-3">
+                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold uppercase">Customer</span>
+                        </div>
+                        <div class="font-semibold text-slate-800">{{ user.get_full_name|default:user.username }}</div>
+                        <div class="text-xs text-slate-500">
+                            {% if profile.address %}{{ profile.address }}<br>{% endif %}
+                            {% if profile.location %}{{ profile.location }} - {{ profile.get_region_display|default:"No region" }}<br>{% endif %}
+                            {% if profile.phone_number %}
+                                <div class="text-blue-600 font-semibold mt-1">📞 {{ profile.phone_number }}</div>
+                            {% else %}
+                                <div class="bg-yellow-50 border border-yellow-300 text-yellow-800 rounded px-2 py-1 mt-1 text-xs">⚠️ No phone number registered. Please update your profile.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Seller Information -->
+            {% if seller_profile %}
+            <div class="bg-white rounded-xl shadow-md animate-fade-in">
+                <div class="flex items-center gap-3 px-4 py-3 border-b">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-500 text-white text-lg">🏪</span>
+                    <h2 class="font-semibold text-base text-slate-800">Seller Information</h2>
+                </div>
+                <div class="px-4 py-3">
+                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold uppercase">Seller</span>
+                        </div>
+                        <div class="font-semibold text-slate-800">{{ seller_profile.store_name }}</div>
+                        <div class="text-xs text-slate-500">
+                            {% if seller_profile.business_address %}{{ seller_profile.business_address }}<br>{% endif %}
+                            {% if seller_profile.location %}{{ seller_profile.location }} - {{ seller_profile.get_region_display }}<br>{% endif %}
+                            {% if seller_profile.business_phone %}<div class="text-blue-600 font-semibold mt-1">📞 {{ seller_profile.business_phone }}</div>{% endif %}
+                            <div class="mt-2 text-xs"><strong>Payment Method:</strong> {{ seller_profile.get_payment_method_display }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            <!-- Payment Method -->
+            <div class="bg-white rounded-xl shadow-md animate-fade-in">
+                <div class="flex items-center gap-3 px-4 py-3 border-b">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-blue-500 text-white text-lg">💳</span>
+                    <h2 class="font-semibold text-base text-slate-800">Payment Method</h2>
+                </div>
+                <div class="px-4 py-3">
+                    <div class="flex flex-col gap-2">
+                        <label class="flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer transition-all payment-method selected border-blue-500 bg-blue-50">
+                            <input type="radio" name="payment_method" value="paystack" class="hidden" checked>
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-slate-800 text-white text-xl">💳</span>
+                            <span>
+                                <span class="block font-semibold text-slate-800">Pay with Card (Paystack)</span>
+                                <span class="block text-xs text-slate-500">Secure online payment with credit/debit card or mobile money</span>
+                            </span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer transition-all payment-method border-gray-200 bg-white">
+                            <input type="radio" name="payment_method" value="mobile_money" class="hidden">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-green-500 text-white text-xl">📱</span>
+                            <span>
+                                <span class="block font-semibold text-slate-800">Mobile Money on Delivery</span>
+                                <span class="block text-xs text-slate-500">Pay with Mobile Money when your order arrives</span>
+                            </span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border-2 rounded-lg cursor-pointer transition-all payment-method border-gray-200 bg-white">
+                            <input type="radio" name="payment_method" value="cash" class="hidden">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-yellow-500 text-white text-xl">💵</span>
+                            <span>
+                                <span class="block font-semibold text-slate-800">Cash on Delivery</span>
+                                <span class="block text-xs text-slate-500">Pay with cash when your order arrives</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Order Summary -->
+        <div class="bg-white rounded-xl shadow-md sticky top-4 animate-fade-in w-full">
+            <div class="px-4 py-3 border-b">
+                <h3 class="font-semibold text-lg text-slate-800 uppercase tracking-wide">Order Summary</h3>
+            </div>
+            <div class="px-4 py-3">
+                <!-- Order Items -->
+                <div class="flex flex-col gap-2 mb-4">
+                    {% for item in cart.order_products.all %}
+                    <div class="flex items-center gap-3 border-b last:border-b-0 py-2">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-14 h-14 rounded-lg object-cover bg-gray-100">
+                        {% else %}
+                            <div class="w-14 h-14 rounded-lg flex items-center justify-center bg-gray-100">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-sm text-slate-800 truncate">{{ item.product.name }}</div>
+                            <div class="text-xs text-slate-500">GHS {{ item.price_at_purchase|intcomma }}</div>
+                        </div>
+                        <div class="bg-gray-100 text-slate-500 px-2 py-1 rounded text-xs font-semibold">Qty: {{ item.quantity }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Summary Breakdown -->
+                <div class="border-t pt-3">
+                    <div class="flex justify-between items-center py-1 text-xs text-slate-500">
+                        <span>Subtotal ({{ cart.order_products.count }} item{{ cart.order_products.count|pluralize }})</span>
+                        <span class="font-semibold text-slate-700">GHS {{ cart.total_price|intcomma }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 text-xs text-slate-500">
+                        <span>Delivery Fee</span>
+                        <span class="font-semibold {% if cart.total_price >= 150 %}text-green-600{% endif %}">
+                            {% if cart.total_price >= 150 %}Free{% else %}GHS 15.00{% endif %}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-t mt-2">
+                        <span class="font-bold text-base text-slate-800">Total</span>
+                        <span class="font-bold text-base text-slate-800">
+                            {% if cart.total_price >= 150 %}GHS {{ cart.total_price|intcomma }}{% else %}GHS {{ cart.total_price|add:15|intcomma }}{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex flex-col gap-2 mt-4">
+                    <form action="{% url 'confirm_checkout' %}" method="post" id="checkout-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_method" id="payment-method-input" value="paystack">
+                        <button type="submit" class="flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-green-700 text-white font-semibold rounded-lg py-3 w-full shadow hover:scale-[1.01] transition active:scale-95 disabled:opacity-60" id="confirm-order-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span id="btn-text">Pay Now</span>
+                            <span id="btn-loading" class="hidden ml-2"><svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+                        </button>
+                    </form>
+                    <a href="{% url 'cart_view' %}" class="flex items-center justify-center gap-2 border border-gray-200 bg-gray-50 text-slate-700 font-semibold rounded-lg py-3 w-full hover:bg-gray-100 transition">
+                        ← Back to Cart
+                    </a>
+                </div>
+                <!-- Security Notice -->
+                <div class="mt-6 p-3 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold text-blue-900 mb-1 text-sm flex items-center gap-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Secure Checkout
+                    </h4>
+                    <p class="text-xs text-blue-700">Your payment information is secure. We use industry-standard encryption to protect your data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Mobile Sticky Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t z-50 shadow-lg p-3 flex flex-col gap-2 sm:hidden">
+        <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">Total:</span>
+            <span class="font-bold text-lg text-slate-800">
+                {% if cart.total_price >= 150 %}GHS {{ cart.total_price|intcomma }}{% else %}GHS {{ cart.total_price|add:15|intcomma }}{% endif %}
+            </span>
+        </div>
+        <button type="submit" form="checkout-form" class="flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-green-700 text-white font-semibold rounded-lg py-3 w-full shadow hover:scale-[1.01] transition active:scale-95 disabled:opacity-60" id="mobile-confirm-order-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span id="mobile-btn-text">Confirm Order</span>
+            <span id="mobile-btn-loading" class="hidden ml-2"><svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span>
+        </button>
+    </div>
+    {% else %}
+    <!-- Empty Cart State -->
+    <div class="bg-white rounded-xl shadow-md text-center py-16 px-4 flex flex-col items-center justify-center">
+        <div class="text-5xl mb-2">🛒</div>
+        <h2 class="text-lg font-bold text-slate-500 mb-1">Your cart is empty</h2>
+        <p class="text-slate-400 mb-4">Looks like you don't have any items to checkout.</p>
+        <a href="{% url 'all-product' %}" class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold rounded-lg py-3 px-6 shadow hover:scale-[1.01] transition active:scale-95">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+<script>
+    // Payment method selection
+    document.addEventListener('DOMContentLoaded', function() {
+        const paymentMethods = document.querySelectorAll('.payment-method');
+        const paymentMethodInput = document.getElementById('payment-method-input');
+        const btnText = document.getElementById('btn-text');
+        const btnLoading = document.getElementById('btn-loading');
+        const mobileBtnText = document.getElementById('mobile-btn-text');
+        const mobileBtnLoading = document.getElementById('mobile-btn-loading');
+        const cartId = {{ cart.id }}; // Get cart ID from Django template
+        const confirmBtn = document.getElementById('confirm-order-btn');
+        const mobileConfirmBtn = document.getElementById('mobile-confirm-order-btn');
+
+        function setButtonTextByMethod() {
+            const selected = document.querySelector('.payment-method input[type="radio"]:checked');
+            if (selected && selected.value === 'paystack') {
+                if (btnText) btnText.textContent = 'Pay Now';
+                if (mobileBtnText) mobileBtnText.textContent = 'Pay Now';
+            } else {
+                if (btnText) btnText.textContent = 'Confirm Order';
+                if (mobileBtnText) mobileBtnText.textContent = 'Confirm Order';
+            }
+        }
+
+        function selectPaymentMethod(label) {
+            paymentMethods.forEach(m => m.classList.remove('selected', 'border-blue-500', 'bg-blue-50'));
+            label.classList.add('selected', 'border-blue-500', 'bg-blue-50');
+            const radio = label.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+                paymentMethodInput.value = radio.value;
+                setButtonTextByMethod();
+            }
+        }
+
+        paymentMethods.forEach(method => {
+            method.addEventListener('click', function(e) {
+                // Prevent double toggling if input is clicked
+                if (e.target.tagName === 'INPUT') return;
+                selectPaymentMethod(this);
+            });
+            // Also listen for input click
+            const radio = method.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.addEventListener('click', function(e) {
+                    selectPaymentMethod(method);
+                });
+            }
+        });
+
+        // Form submission
+        const checkoutForm = document.getElementById('checkout-form');
+        checkoutForm.addEventListener('submit', function(e) {
+            const selectedMethod = paymentMethodInput.value;
+            if (selectedMethod === 'paystack') {
+                // For Paystack, redirect to payment initialization
+                e.preventDefault();
+                if (btnText) btnText.textContent = 'Processing...';
+                if (btnLoading) btnLoading.classList.remove('hidden');
+                if (mobileBtnText) mobileBtnText.textContent = 'Processing...';
+                if (mobileBtnLoading) mobileBtnLoading.classList.remove('hidden');
+                if (confirmBtn) confirmBtn.disabled = true;
+                if (mobileConfirmBtn) mobileConfirmBtn.disabled = true;
+                setTimeout(() => {
+                    window.location.href = `/payments/initialize/${cartId}/`;
+                }, 800);
+                return;
+            }
+            // For other payment methods, proceed with normal checkout
+            // Add loading state
+            if (confirmBtn) confirmBtn.disabled = true;
+            if (btnText) btnText.textContent = 'Processing...';
+            if (btnLoading) btnLoading.classList.remove('hidden');
+            if (mobileConfirmBtn) mobileConfirmBtn.disabled = true;
+            if (mobileBtnText) mobileBtnText.textContent = 'Processing...';
+            if (mobileBtnLoading) mobileBtnLoading.classList.remove('hidden');
+        });
+
+        // Reset loading state if user returns to page (e.g. payment canceled or browser back)
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                // Reset both buttons
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (btnLoading) btnLoading.classList.add('hidden');
+                if (mobileConfirmBtn) mobileConfirmBtn.disabled = false;
+                if (mobileBtnLoading) mobileBtnLoading.classList.add('hidden');
+                setButtonTextByMethod();
+            }
+        });
+    });
+</script>
+{% include "core/partials/footer.html" %}
+{% endblock %}
+

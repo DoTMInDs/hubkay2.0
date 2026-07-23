@@ -1,0 +1,235 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block meta_description %}Contact HubKay - Get in touch with our customer support team. We're here to help with any questions or concerns about your shopping experience.{% endblock %}
+{% block title %}Contact Us - HubKay{% endblock %}
+{% block og_title %}Contact HubKay - Get Support{% endblock %}
+{% block og_description %}Need help? Contact our customer support team. Multiple contact options available.{% endblock %}
+
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="bg-white">
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Contact Us</h1>
+                <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                    We're here to help. Reach out to our support team with any questions or concerns.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <!-- Contact Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-gray-50 rounded-xl p-8 shadow-sm">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h2>
+                        
+                        <form method="post" action="{% url 'contact_us' %}" class="space-y-6">
+                            {% csrf_token %}
+                            
+                            <!-- Name -->
+                            <div>
+                                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
+                                <input type="text" name="name" id="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Your name">
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email Address *</label>
+                                <input type="email" name="email" id="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="your@email.com">
+                            </div>
+
+                            <!-- Phone -->
+                            <div>
+                                <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">Phone Number (Optional)</label>
+                                <input type="tel" name="phone" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="+233 XXX XXX XXX">
+                            </div>
+
+                            <!-- Subject -->
+                            <div>
+                                <label for="subject" class="block text-sm font-semibold text-gray-700 mb-2">Subject *</label>
+                                <select name="subject" id="subject" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">-- Select Subject --</option>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                    <option value="Order Issue">Order Issue</option>
+                                    <option value="Product Quality">Product Quality</option>
+                                    <option value="Seller Support">Seller Support</option>
+                                    <option value="Payment Issue">Payment Issue</option>
+                                    <option value="Delivery Problem">Delivery Problem</option>
+                                    <option value="Account Issue">Account Issue</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <!-- Message -->
+                            <div>
+                                <label for="message" class="block text-sm font-semibold text-gray-700 mb-2">Message *</label>
+                                <textarea name="message" id="message" rows="6" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Please describe your issue or inquiry in detail..."></textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="space-y-6">
+                    <!-- Email -->
+                    <div class="bg-blue-50 rounded-xl p-6 border-l-4 border-blue-600">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-blue-600 p-3 rounded-lg text-white flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Email</h3>
+                                <p class="text-gray-600">essetech3@gmail.com</p>
+                                <p class="text-sm text-gray-500 mt-1">We'll respond within 24 hours</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="bg-green-50 rounded-xl p-6 border-l-4 border-green-600">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-green-600 p-3 rounded-lg text-white flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Phone</h3>
+                                <p class="text-gray-600">+233 059 736 2178</p>
+                                <p class="text-sm text-gray-500 mt-1">Mon - Fri, 9AM - 6PM GMT</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp -->
+                    <div class="bg-cyan-50 rounded-xl p-6 border-l-4 border-cyan-600">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-cyan-600 p-3 rounded-lg text-white flex-shrink-0">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421-7.403h-.004a9.87 9.87 0 00-4.898 1.211 9.937 9.937 0 003.374 5.329 9.936 9.936 0 005.329-3.374 9.87 9.87 0 00-3.801-3.166zm0-2.081C6.692.471 2.07 3.75 2.07 8.006c0 1.39.346 2.718 1.01 3.886L2 22l5.255-1.78A9.968 9.968 0 0112 21.996c4.256 0 8.874-3.279 8.874-7.535 0-4.256-3.878-7.74-8.874-7.74z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">WhatsApp</h3>
+                                <p class="text-gray-600">+233 059 736 2178</p>
+                                <p class="text-sm text-gray-500 mt-1">Quick support available</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Office Address -->
+                    <div class="bg-purple-50 rounded-xl p-6 border-l-4 border-purple-600">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-purple-600 p-3 rounded-lg text-white flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-1">Office Location</h3>
+                                <p class="text-gray-600">Accra, Ghana</p>
+                                <p class="text-sm text-gray-500 mt-1">Business hours: Mon - Fri, 9AM - 6PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-12 md:py-20 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Frequently Asked Questions</h2>
+                <p class="text-gray-600 mt-2">Find quick answers to common questions</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <details class="bg-white rounded-lg shadow-sm group">
+                    <summary class="cursor-pointer p-6 font-semibold text-gray-900 flex justify-between items-center">
+                        <span>How do I track my order?</span>
+                        <svg class="w-5 h-5 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </summary>
+                    <p class="px-6 pb-6 text-gray-600">
+                        Once your order is shipped, you'll receive a tracking link via email. You can also track your orders in your account dashboard under "Order History".
+                    </p>
+                </details>
+
+                <!-- FAQ Item 2 -->
+                <details class="bg-white rounded-lg shadow-sm group">
+                    <summary class="cursor-pointer p-6 font-semibold text-gray-900 flex justify-between items-center">
+                        <span>What is your return policy?</span>
+                        <svg class="w-5 h-5 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </summary>
+                    <p class="px-6 pb-6 text-gray-600">
+                        Most items can be returned within 14 days of purchase if they're in original condition. Please check the specific return policy for each item, as some sellers may have different policies.
+                    </p>
+                </details>
+
+                <!-- FAQ Item 3 -->
+                <details class="bg-white rounded-lg shadow-sm group">
+                    <summary class="cursor-pointer p-6 font-semibold text-gray-900 flex justify-between items-center">
+                        <span>Is HubKay marketplace safe?</span>
+                        <svg class="w-5 h-5 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </summary>
+                    <p class="px-6 pb-6 text-gray-600">
+                        Yes, we use industry-leading security measures including SSL encryption, verified seller verification, and secure payment processing through trusted providers like Paystack to protect your information.
+                    </p>
+                </details>
+
+                <!-- FAQ Item 4 -->
+                <details class="bg-white rounded-lg shadow-sm group">
+                    <summary class="cursor-pointer p-6 font-semibold text-gray-900 flex justify-between items-center">
+                        <span>How can I become a seller on HubKay?</span>
+                        <svg class="w-5 h-5 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </summary>
+                    <p class="px-6 pb-6 text-gray-600">
+                        You can register as a seller by clicking "Become a Seller" in our navigation menu. You'll need to provide some basic business information and your details will be verified before you can start selling.
+                    </p>
+                </details>
+
+                <!-- FAQ Item 5 -->
+                <details class="bg-white rounded-lg shadow-sm group">
+                    <summary class="cursor-pointer p-6 font-semibold text-gray-900 flex justify-between items-center">
+                        <span>What payment methods do you accept?</span>
+                        <svg class="w-5 h-5 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                        </svg>
+                    </summary>
+                    <p class="px-6 pb-6 text-gray-600">
+                        We accept credit cards, debit cards, bank transfers, and mobile money payments. All payments are processed securely through our trusted payment partner Paystack.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% include "core/partials/footer.html" %}
+{% endblock %}

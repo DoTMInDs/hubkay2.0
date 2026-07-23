@@ -1,0 +1,310 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %}
+{% block title %}Shopping Cart - HubKay{% endblock  %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="max-w-7xl mx-auto w-full px-2 sm:px-4 pb-32 min-h-screen">
+    <!-- Cart Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl p-5 mb-4 text-center">
+        <h1 class="text-2xl font-bold mb-1">Shopping Cart</h1>
+        <p class="text-base opacity-90">
+            {% if cart and cart.order_products.count > 0 %}
+                You have {{ cart.order_products.count }} item{{ cart.order_products.count|pluralize }} in your cart
+            {% else %}
+                Your cart is empty
+            {% endif %}
+        </p>
+    </div>
+
+    {% if cart and cart.order_products.count > 0 %}
+    <div class="flex flex-col md:flex-row gap-4 w-full">
+        <!-- Cart Items -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden basis-[70%]">
+            <div class="flex items-center justify-between px-4 py-3 border-b">
+                <h2 class="font-semibold text-lg text-slate-800">Cart Items</h2>
+                <span class="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold">{{ cart.order_products.count }} item{{ cart.order_products.count|pluralize }}</span>
+            </div>
+            {% for item in cart.order_products.all %}
+            <div class="px-4 py-3 border-b last:border-b-0 animate-fade-in">
+                <div class="flex gap-3 items-center sm:items-start">
+                    <!-- Product Image -->
+                    <div class="shrink-0">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-20 h-20 rounded-lg object-cover shadow-sm bg-gray-100">
+                        {% else %}
+                            <div class="w-20 h-20 rounded-lg flex items-center justify-center bg-gray-100">
+                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <!-- Product Info -->
+                    <div class="flex-1 flex flex-col gap-1 min-w-0">
+                        <h3 class="font-semibold text-base text-slate-800 truncate">{{ item.product.name }}</h3>
+                        <p class="text-xs text-slate-500 truncate">{{ item.product.description|truncatewords:15 }}</p>
+                        {% if item.product.seller %}
+                        <div class="flex items-center gap-1 text-xs text-slate-400 mt-1">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-200 text-slate-500 font-bold">{{ item.product.seller.user.username|first|upper }}</span>
+                            <span>{{ item.product.seller.store_name|default:item.product.seller.user.username }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Product Price -->
+                    <div class="text-right min-w-[80px]">
+                        <div class="text-base font-bold text-slate-800">GHS {{ item.price_at_purchase|intcomma }}</div>
+                        {% if item.product.canceled_price %}
+                            <div class="text-xs text-slate-400 line-through">GHS {{ item.product.canceled_price|intcomma }}</div>
+                            {% widthratio item.product.canceled_price|add:"-" item.price_at_purchase item.product.canceled_price as discount %}
+                            <span class="ml-1 bg-red-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold">{{ discount|floatformat:0 }}% OFF</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- Quantity Controls -->
+                <div class="flex items-center justify-between mt-3 pt-2 border-t">
+                    <div class="flex items-center gap-2">
+                        {% if item.quantity > 1 %}
+                        <a href="{% url 'update_quantity' item.id 'decrement' %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-slate-600 disabled:opacity-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                        </a>
+                        {% else %}
+                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 text-slate-300 cursor-not-allowed" disabled>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                        </button>
+                        {% endif %}
+                        <span class="w-10 text-center font-semibold">{{ item.quantity }}</span>
+                        <a href="{% url 'update_quantity' item.id 'increment' %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-slate-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </a>
+                    </div>
+                    <button class="flex items-center gap-1 text-xs text-red-600 hover:bg-red-50 px-2 py-1 rounded transition" onclick="showRemoveModal({{ item.id }}, '{{ item.product.name }}')">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        Remove
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Cart Summary -->
+        <div class="bg-white rounded-xl shadow-md sticky top-4  basis-[30%]">
+            <div class="px-4 py-3 border-b">
+                <h3 class="font-semibold text-lg text-slate-800 uppercase tracking-wide">Order Summary</h3>
+            </div>
+            <div class="px-4 py-3">
+                <div class="flex justify-between items-center py-2 border-b last:border-b-0">
+                    <span class="text-xs text-slate-500">Subtotal ({{ cart.order_products.count }} item{{ cart.order_products.count|pluralize }})</span>
+                    <span class="font-semibold text-slate-700" id="subtotal">GHS {{ cart.total_price|intcomma }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b last:border-b-0">
+                    <span class="text-xs text-slate-500">Delivery Fee</span>
+                    <span class="font-semibold">
+                        {% if cart.total_price >= 150 %}
+                            <span class="text-green-600">Free</span>
+                        {% else %}
+                            GHS 15.00
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b last:border-b-0">
+                    <span class="text-xs text-slate-500">Total</span>
+                    <span class="font-bold text-lg text-slate-800" id="total">
+                        {% if cart.total_price >= 150 %}
+                            GHS {{ cart.total_price|intcomma }}
+                        {% else %}
+                            GHS {{ cart.total_price|add:15|intcomma }}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="flex flex-col gap-2 mt-4">
+                    <a href="{% url 'checkout_view' %}" class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold rounded-lg py-3 w-full shadow hover:scale-[1.01] transition active:scale-95 disabled:opacity-60" id="checkoutBtn">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path></svg>
+                        <span>Proceed to Checkout</span>
+                        <span id="checkoutLoading" class="hidden ml-2"><svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg></span>
+                    </a>
+                    <a href="{% url 'all-product' %}" class="flex items-center justify-center gap-2 border border-gray-200 bg-gray-50 text-slate-700 font-semibold rounded-lg py-3 w-full hover:bg-gray-100 transition">
+                        Continue Shopping
+                    </a>
+                </div>
+                <div class="mt-6 p-3 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold text-blue-900 mb-1 text-sm">🚚 Free Delivery</h4>
+                    <p class="text-xs text-blue-700">
+                        {% if cart.total_price >= 150 %}
+                            Your order qualifies for free delivery!
+                        {% else %}
+                            Add GHS {{ 150|add:"-"|add:cart.total_price|intcomma }} more to get free delivery.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Mobile Sticky Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t z-50 shadow-lg p-3 flex flex-col gap-2 sm:hidden">
+        <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">Total:</span>
+            <span class="font-bold text-lg text-slate-800" id="mobile-total">
+                {% if cart.total_price >= 150 %}
+                    GHS {{ cart.total_price|intcomma }}
+                {% else %}
+                    GHS {{ cart.total_price|add:15|intcomma }}
+                {% endif %}
+            </span>
+        </div>
+        <a href="{% url 'checkout_view' %}" class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold rounded-lg py-3 w-full shadow hover:scale-[1.01] transition active:scale-95 disabled:opacity-60" id="mobileCheckoutBtn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path></svg>
+            <span>Checkout</span>
+            <span id="mobileCheckoutLoading" class="hidden ml-2"><svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg></span>
+        </a>
+    </div>
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="bg-white rounded-xl shadow-md text-center py-16 px-4 flex flex-col items-center justify-center">
+        <div class="text-5xl mb-2">🛒</div>
+        <h2 class="text-lg font-bold text-slate-500 mb-1">Your cart is empty</h2>
+        <p class="text-slate-400 mb-4">Looks like you haven't added any items to your cart yet.</p>
+        <a href="{% url 'all-product' %}" class="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold rounded-lg py-3 px-6 shadow hover:scale-[1.01] transition active:scale-95">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Remove Item Modal -->
+<div id="removeModal" tabindex="-1" class="hidden fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-modal md:h-full bg-black/40 flex items-center justify-center">
+    <div class="relative w-full max-w-md h-full md:h-auto">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center justify-between p-4 border-b rounded-t dark:border-gray-600">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-100 text-yellow-600 text-lg">⚠️</span>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Remove Item</h3>
+                </div>
+                <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center" onclick="closeModal('removeModal')">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">Are you sure you want to remove <strong id="removeItemName"></strong> from your cart?</p>
+                <p class="text-xs text-gray-400">This action cannot be undone.</p>
+            </div>
+            <div class="flex justify-end gap-2 p-4 border-t border-gray-200 rounded-b dark:border-gray-600">
+                <button class="py-2 px-4 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 font-semibold hover:bg-gray-100 transition" onclick="closeModal('removeModal')">Cancel</button>
+                <button class="py-2 px-4 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition" onclick="confirmRemove()">Remove Item</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Error Modal -->
+<div id="errorModal" tabindex="-1" class="hidden fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-modal md:h-full bg-black/40 flex items-center justify-center">
+    <div class="relative w-full max-w-md h-full md:h-auto">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center gap-2 p-4 border-b rounded-t dark:border-gray-600">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-100 text-red-600 text-lg">❌</span>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Error</h3>
+            </div>
+            <div class="p-6">
+                <p id="errorMessage" class="text-base leading-relaxed text-gray-500 dark:text-gray-400">An error occurred. Please try again.</p>
+            </div>
+            <div class="flex justify-end p-4 border-t border-gray-200 rounded-b dark:border-gray-600">
+                <button class="py-2 px-4 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition" onclick="closeModal('errorModal')">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Success Modal -->
+<div id="successModal" tabindex="-1" class="hidden fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-modal md:h-full bg-black/40 flex items-center justify-center">
+    <div class="relative w-full max-w-md h-full md:h-auto">
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+            <div class="flex items-center gap-2 p-4 border-b rounded-t dark:border-gray-600">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-100 text-green-600 text-lg">✅</span>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Success</h3>
+            </div>
+            <div class="p-6">
+                <p id="successMessage" class="text-base leading-relaxed text-gray-500 dark:text-gray-400">Operation completed successfully!</p>
+            </div>
+            <div class="flex justify-end p-4 border-t border-gray-200 rounded-b dark:border-gray-600">
+                <button class="py-2 px-4 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition" onclick="closeModal('successModal')">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let currentRemoveItemId = null;
+    function showModal(modalId) {
+        document.getElementById(modalId).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+    function showRemoveModal(itemId, itemName) {
+        currentRemoveItemId = itemId;
+        document.getElementById('removeItemName').textContent = itemName;
+        showModal('removeModal');
+    }
+    function showErrorModal(message) {
+        document.getElementById('errorMessage').textContent = message;
+        showModal('errorModal');
+    }
+    function showSuccessModal(message) {
+        document.getElementById('successMessage').textContent = message;
+        showModal('successModal');
+    }
+    function confirmRemove() {
+        if (currentRemoveItemId) {
+            window.location.href = "{% url 'remove_from_cart' 0 %}".replace('0', currentRemoveItemId);
+        }
+        closeModal('removeModal');
+    }
+    window.onclick = function(event) {
+        const modals = document.querySelectorAll('.fixed.z-50');
+        modals.forEach(modal => {
+            if (event.target === modal) {
+                closeModal(modal.id);
+            }
+        });
+    }
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modals = document.querySelectorAll('.fixed.z-50');
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden')) {
+                    closeModal(modal.id);
+                }
+            });
+        }
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        const messages = document.querySelectorAll('.message');
+        if (messages.length > 0) {
+            const message = messages[0];
+            const messageText = message.querySelector('span').textContent;
+            if (message.classList.contains('bg-green-100')) {
+                showSuccessModal(messageText);
+            } else if (message.classList.contains('bg-red-100') || message.classList.contains('bg-yellow-100')) {
+                showErrorModal(messageText);
+            }
+        }
+        // Loading state for checkout buttons
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const checkoutLoading = document.getElementById('checkoutLoading');
+        if (checkoutBtn && checkoutLoading) {
+            checkoutBtn.addEventListener('click', function() {
+                checkoutLoading.classList.remove('hidden');
+            });
+        }
+        const mobileCheckoutBtn = document.getElementById('mobileCheckoutBtn');
+        const mobileCheckoutLoading = document.getElementById('mobileCheckoutLoading');
+        if (mobileCheckoutBtn && mobileCheckoutLoading) {
+            mobileCheckoutBtn.addEventListener('click', function() {
+                mobileCheckoutLoading.classList.remove('hidden');
+            });
+        }
+    });
+</script>
+{% include "core/partials/footer.html" %}
+{% endblock %}
+

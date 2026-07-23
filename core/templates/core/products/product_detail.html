@@ -1,0 +1,368 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %} 
+{% block title %}{{ product.name }} - Details{% endblock  %}
+
+{% block meta_description %}
+    Buy {{ product.name }} on HubKay. {{ product.description|truncatewords:25|striptags }} Shop with confidence from {{ product.seller.business_name }} with secure payment and reliable delivery.
+{% endblock %}
+{% block content %}
+<!-- Product Schema Markup for SEO -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "{{ product.name }}",
+  "description": "{{ product.description|striptags|escapejs }}",
+  "image": "{{ product.image.url }}",
+  "brand": {
+    "@type": "Brand",
+    "name": "{{ product.seller.business_name|default:'HubKay' }}"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://hubkay.onrender.com{% url 'product-detail' product.id %}",
+    "priceCurrency": "GHS",
+    "price": "{{ product.price }}",
+    {% if product.canceled_price %}"priceValidUntil": "2025-12-31",{% endif %}
+    "availability": "https://schema.org/InStock",
+    "seller": {
+      "@type": "Organization",
+      "name": "{{ product.seller.business_name|default:product.seller.user.username }}"
+    }
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ product.average_rating|default:4.5 }}",
+    "reviewCount": "{{ reviews|length|default:0 }}",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "review": [
+    {% for review in reviews|slice:':5' %}{
+      "@type": "Review",
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "{{ review.rating }}",
+        "bestRating": "5",
+        "worstRating": "1"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "{{ review.reviewer.username }}"
+      },
+      "reviewBody": "{{ review.comment|striptags|escapejs }}",
+      "datePublished": "{{ review.created_at|date:'Y-m-d' }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+
+{% include "core/partials/nav.html" %}
+
+<div class="bg-gradient-to-b from-gray-50 to-gray-100 min-h-screen py-4 px-2 sm:px-0">
+  <div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 mt-2 md:mb-0 mb-24">
+    <!-- Product Gallery & Info -->
+    <div class="flex flex-col md:flex-row gap-6 md:gap-12 mb-8">
+      <!-- Image Gallery -->
+      <div class="flex-1">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden mb-2">
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-56 sm:h-80 object-contain transition-transform duration-300 hover:scale-105">
+        </div>
+        <div class="flex gap-2 overflow-x-auto pb-2">
+          {% for img in product.images.all %}
+          <img src="{{ img.attached_image.url }}" alt="{{ product.name }} thumbnail" class="w-16 h-16 rounded-md object-cover border-2 border-transparent hover:border-blue-500 cursor-pointer transition thumbnail">
+          {% endfor %}
+        </div>
+      </div>
+      <!-- Product Info -->
+      <div class="flex-1 flex flex-col gap-4">
+        <div class="flex flex-wrap gap-2">
+          {% if product.is_official %}<span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-500 text-white">Official</span>{% endif %}
+          {% if product.pay_on_delivery %}<span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white">Pay on Delivery</span>{% endif %}
+          {% if product.discount %}<span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500 text-white">{{ product.discount }}% OFF</span>{% endif %}
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">{{ product.name }}</h1>
+        <p class="text-gray-600 text-sm sm:text-base">{{ product.description }}</p>
+        <div class="flex items-end gap-2 bg-white rounded-lg shadow p-4">
+          <span class="font-extrabold text-2xl sm:text-3xl text-gray-900 leading-none md:text-4xl lg:text-4xl xl:text-4xl">GHS {{ product.price|intcomma }}</span>
+          {% if product.canceled_price %}
+          <span class="text-base sm:text-lg text-gray-400 line-through">GHS {{ product.canceled_price|intcomma }}</span>
+          {% endif %}
+          {% if product.discount %}
+          <span class="ml-2 px-2 py-1 rounded-full bg-red-600 text-white text-xs font-semibold">-{{ product.discount }}%</span>
+          {% endif %}
+        </div>
+        <form method="post" action="{% url 'add_to_cart' product.id %}" class="flex flex-col sm:flex-row gap-3 mt-2">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" class="w-20 p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+          <button type="submit" class="flex-1 px-4 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 transition text-base">
+            Add to Cart
+          </button>
+        </form>
+        <button type="button" onclick="activateReviewsTab()" class="mt-2 text-blue-600 hover:underline text-sm">See Reviews</button>
+      </div>
+    </div>
+    <!-- Seller Card -->
+    <div class="bg-white rounded-xl shadow-md p-4 flex items-center gap-4 mb-8">
+      <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+        {% if product.seller.profile_image %}
+        <img src="{{ product.seller.profile_image.url }}" alt="{{ product.seller.user.username }}" class="w-12 h-12 object-cover">
+        {% else %}
+        <span class="text-lg font-bold text-gray-500">{{ product.seller.user.username|first|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="flex-1">
+        <h4 class="font-semibold text-gray-900">{{ product.seller.user.username }}</h4>
+        <div class="flex items-center gap-1 text-yellow-400">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          <span class="text-xs text-gray-600 ml-1">{{ product.seller.average_rating|default:"0" }}</span>
+        </div>
+        <a href="{% url 'seller-products' product.seller.id %}" class="text-blue-600 hover:underline text-xs">View Seller's Products</a>
+      </div>
+    </div>
+    <!-- Delivery Info -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+      <div class="bg-white rounded-xl shadow p-4 flex items-center gap-4">
+        <span class="text-2xl">🚚</span>
+        <div>
+          <h3 class="font-semibold text-gray-900">Free Delivery</h3>
+          <p class="text-gray-600 text-sm">Free delivery on orders above GHS 150. Standard delivery: GHS 15-25</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow p-4 flex items-center gap-4">
+        <span class="text-2xl">🔄</span>
+        <div>
+          <h3 class="font-semibold text-gray-900">Easy Returns</h3>
+          <p class="text-gray-600 text-sm">15-day return policy for eligible items. No questions asked.</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow p-4 flex items-center gap-4">
+        <span class="text-2xl">🔒</span>
+        <div>
+          <h3 class="font-semibold text-gray-900">Secure Payment</h3>
+          <p class="text-gray-600 text-sm">Pay on delivery or use our secure payment methods</p>
+        </div>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div class="bg-white rounded-xl shadow mb-8">
+      <div class="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap no-scrollbar">
+        <button class="flex-1 py-3 px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none tab-button active inline-block min-w-fit" onclick="showTab('description')">Description</button>
+        <button class="flex-1 py-3 px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none tab-button inline-block min-w-fit" onclick="showTab('specifications')">Specifications</button>
+        <button class="flex-1 py-3 px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none tab-button inline-block min-w-fit" onclick="showTab('reviews')">Reviews ({{ reviews.count }})</button>
+        <button class="flex-1 py-3 px-4 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none tab-button inline-block min-w-fit" onclick="showTab('shipping')">Shipping & Returns</button>
+      </div>
+      <div id="description" class="tab-content active p-6">
+        <h3 class="text-xl font-semibold mb-4">Product Description</h3>
+        <div class="prose max-w-none">
+          <p class="text-gray-700 leading-relaxed">{{ product.description|default:"This premium product offers exceptional quality and performance. Designed with attention to detail and built to last, it provides excellent value for your investment." }}</p>
+          {% if product.image %}
+          <div class="mt-6">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full rounded-lg">
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <div id="specifications" class="tab-content p-6 hidden">
+        <h3 class="text-xl font-semibold mb-4">Product Specifications</h3>
+        {% if specs %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {% for spec in specs %}
+          <div class="border-b border-gray-200 pb-3">
+            <dt class="font-medium text-gray-900">{{ spec.key }}</dt>
+            <dd class="mt-1 text-gray-700">{{ spec.value|linebreaksbr }}</dd>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-600">No specifications available for this product.</p>
+        {% endif %}
+      </div>
+      <div id="reviews" class="tab-content p-6 hidden w-full">
+        <!-- Review Summary -->
+        <div class="mb-6 max-w-2xl mx-auto text-center">
+          <h3 class="text-2xl font-bold text-gray-900 mb-1 flex items-center justify-center gap-2">
+            <svg class="w-7 h-7 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            {{ product.average_rating|default:'0.0' }}/5
+          </h3>
+          <div class="text-gray-500 text-sm mb-2">Based on {{ reviews.count }} review{{ reviews.count|pluralize }}</div>
+          <div class="text-blue-700 font-medium mb-2">"What did you think of this product? Share your experience with others!"</div>
+          <div class="flex flex-wrap justify-center gap-2 text-xs text-gray-400 mb-2">
+            <span>Honest reviews help other shoppers</span>
+            <span>•</span>
+            <span>All feedback is welcome</span>
+          </div>
+        </div>
+        <div class="flex gap-[0.5rem] flex-col md:flex-row w-full">
+          <!-- Review Form -->
+          <div class="bg-blue-50 rounded-lg shadow p-4 mb-8 basis-[50%] w-full border border-blue-100">
+            <h4 class="text-lg font-semibold mb-2 text-blue-900 text-center">Write a Review</h4>
+            <form method="post" action="{% url 'submit_review' product.id %}" class="space-y-4" id="reviewForm">
+              {% csrf_token %}
+              <div>
+                <label for="id_rating" class="block mb-1 text-sm font-medium text-blue-900">Your Rating</label>
+                <select id="id_rating" name="rating" class="block w-full p-3 border border-blue-200 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                  <option value="">Select a rating</option>
+                  <option value="1">1 - Poor</option>
+                  <option value="2">2 - Fair</option>
+                  <option value="3">3 - Good</option>
+                  <option value="4">4 - Very Good</option>
+                  <option value="5">5 - Excellent</option>
+                </select>
+              </div>
+              <div>
+                <label for="id_comment" class="block mb-1 text-sm font-medium text-blue-900">Your Review</label>
+                <textarea id="id_comment" name="comment" rows="3" placeholder="Share your thoughts..." class="block w-full p-3 border border-blue-200 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+              </div>
+              <button type="submit" id="submitBtn"
+                class="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+                <svg class="w-5 h-5 mr-2 animate-spin hidden" id="loadingIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
+                Submit Review
+              </button>
+            </form>
+          </div>
+          <!-- Review List -->
+          <div class="space-y-6 basis-[50%] w-full">
+            {% for review in reviews|slice:':4' %}
+            <div class="bg-white rounded-xl shadow border border-gray-100 p-5 hover:shadow-lg transition-shadow">
+              <div class="flex items-start gap-3 mb-2">
+                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  {{ review.reviewer.username|first|upper }}
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-semibold text-gray-900">{{ review.reviewer.username }}</h4>
+                    <div class="flex items-center text-yellow-400">
+                      {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        {% else %}
+                          <svg class="w-4 h-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    <span class="text-xs font-medium text-gray-600 ml-1">{{ review.rating }}/5</span>
+                  </div>
+                  <div class="flex items-center text-xs text-gray-400 gap-2 mb-1">
+                    <span>{{ review.created_at|date:"F j, Y" }}</span>
+                    <span>•</span>
+                    <span>{{ review.created_at|timesince }} ago</span>
+                    <span>•</span>
+                    <span>Verified Purchase</span>
+                  </div>
+                  <p class="text-gray-700 leading-relaxed mb-1">{{ review.comment }}</p>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs">Top Review</span>
+                    <span class="text-xs text-gray-400">Thank you for your feedback!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-gray-500 py-8">No reviews yet. Be the first to review this product!</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div id="shipping" class="tab-content p-6 hidden">
+        <h3 class="text-xl font-semibold mb-4">Shipping & Returns</h3>
+        <p class="text-gray-700">We offer fast and reliable shipping. Returns are accepted within 15 days for eligible items.</p>
+      </div>
+    </div>
+    <!-- Related Products (You Might Like) -->
+    <div class="mt-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">You Might Like</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        {% for related in related_products %}
+        <div class="bg-white rounded-xl shadow p-4 flex flex-col">
+          <a href="{% url 'product-detail' product_id=related.id %}">
+            <img src="{{ related.image.url }}" alt="{{ related.name }}" class="w-full h-40 object-cover rounded-lg mb-2">
+            <h3 class="font-semibold text-gray-900 text-base mb-1">{{ related.name }}</h3>
+            <p class="text-gray-600 text-sm mb-2 line-clamp-2">{{ related.description|truncatewords:10 }}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-blue-600 font-bold">GHS {{ related.price|intcomma }}</span>
+              <span class="text-xs text-gray-500">{{ related.created_at|timesince }} ago</span>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <!-- Sticky Action Bar for Mobile -->
+    <div class="fixed bottom-0 left-0 right-0 z-50 bg-white shadow-lg p-3 flex gap-2 sm:hidden">
+      <form method="post" action="{% url 'add_to_cart' product.id %}" class="flex-1 flex gap-2">
+        {% csrf_token %}
+        <input type="number" name="quantity" value="1" min="1" class="w-16 p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+        <button type="submit" class="flex-1 px-4 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 transition text-base">
+          Add to Cart
+        </button>
+      </form>
+      <button type="button" onclick="activateReviewsTab()" class="flex items-center px-4 py-3 bg-gray-100 text-blue-600 font-semibold rounded-lg shadow hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400 transition text-base">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+        Reviews
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div id="imageModal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-80 flex items-center justify-center">
+  <div class="relative max-w-full max-h-full flex items-center justify-center">
+    <img id="modalImage" src="" alt="Product Image" class="max-h-[80vh] max-w-[90vw] rounded-lg shadow-2xl">
+    <button id="closeModalBtn" class="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-2 hover:bg-opacity-100 transition">
+      <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+  // Tab switching logic
+  function showTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(function(tab) {
+      tab.classList.add('hidden');
+      tab.classList.remove('active');
+    });
+    document.getElementById(tabId).classList.remove('hidden');
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.tab-button').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+  }
+  function activateReviewsTab() {
+    showTab('reviews');
+    document.getElementById('reviews').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // Fullscreen image modal logic
+  document.querySelectorAll('.thumbnail').forEach(function(thumb) {
+    thumb.addEventListener('click', function() {
+      document.getElementById('modalImage').src = this.src;
+      document.getElementById('imageModal').classList.remove('hidden');
+    });
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', function() {
+    document.getElementById('imageModal').classList.add('hidden');
+  });
+  document.getElementById('imageModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.add('hidden');
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.getElementById('imageModal').classList.add('hidden');
+    }
+  });
+</script>
+{% include "core/partials/footer.html" %}
+{% endblock %}
+
+<style>
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+ 

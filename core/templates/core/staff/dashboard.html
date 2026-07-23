@@ -1,0 +1,266 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load tailwind_filters %}
+{% load humanize %}
+
+{% block title %}Staff Dashboard - {{ site_name }}{% endblock %}
+
+{% block nav %}
+    {% include "core/staff/staff_nav.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if messages %}
+       <div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999]" role="alert">
+           {% for message in messages %}
+           <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+               {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+               {% elif message.tags == 'error' %}bg-red-100 text-red-800
+               {% else %}bg-blue-100 text-blue-800{% endif %}" role="alert">
+               <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+                   {% if message.tags == 'error' %}
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                       <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 
+                       16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 
+                       13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 
+                       5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+                   </svg>
+                   {% else %}
+                   <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                       <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+                   </svg>
+                   {% endif %}
+                   <span class="sr-only">Check icon</span>
+               </div>
+               <div class="ms-3 text-sm font-normal">{{ message }}</div>
+               <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+                   <span class="sr-only">Close</span>
+                   <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                   </svg>
+               </button>
+           </div>
+           {% endfor %}
+       </div>
+    {% endif %}
+
+<div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 mt-4 md:mb-0 mb-24">
+    <!-- Header -->
+    <div class="mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Staff Dashboard</h1>
+        <p class="mt-1 sm:mt-2 text-gray-600 text-sm sm:text-base">Manage sellers and monitor platform activity</p>
+    </div>
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-blue-100 rounded-lg">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Total Sellers</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ total_sellers }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-yellow-100 rounded-lg">
+                <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Pending Verification</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ pending_sellers }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-green-100 rounded-lg">
+                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Verified Sellers</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ verified_sellers }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-purple-100 rounded-lg">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Active Sellers</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ active_sellers }}</p>
+            </div>
+        </div>
+    </div>
+    <!-- Order Statistics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-indigo-100 rounded-lg">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Total Orders</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ total_orders }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-orange-100 rounded-lg">
+                <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Pending Orders</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ pending_orders }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-emerald-100 rounded-lg">
+                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Completed Orders</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ completed_orders }}</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 sm:p-6 flex items-center">
+            <div class="p-2 bg-red-100 rounded-lg">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </div>
+            <div class="ml-3 sm:ml-4">
+                <p class="text-xs sm:text-sm font-medium text-gray-600">Cancelled Orders</p>
+                <p class="text-xl sm:text-2xl font-bold text-gray-900">{{ cancelled_orders }}</p>
+            </div>
+        </div>
+    </div>
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow mb-6 sm:mb-8">
+        <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+            <h3 class="text-base sm:text-lg font-medium text-gray-900">Quick Actions</h3>
+        </div>
+        <div class="px-4 sm:px-6 py-3 sm:py-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <a href="{% url 'staff-sellers-list' %}" class="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="p-2 bg-blue-100 rounded-lg mr-3 sm:mr-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 text-sm sm:text-base">Manage Sellers</h4>
+                        <p class="text-xs sm:text-sm text-gray-500">View and manage all seller accounts</p>
+                    </div>
+                </a>
+                <a href="{% url 'staff-manage-products' %}" class="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="p-2 bg-green-100 rounded-lg mr-3 sm:mr-4">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 text-sm sm:text-base">Manage Products</h4>
+                        <p class="text-xs sm:text-sm text-gray-500">View and manage all products</p>
+                    </div>
+                </a>
+                <a href="{% url 'staff-manage-orders' %}" class="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="p-2 bg-orange-100 rounded-lg mr-3 sm:mr-4">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 text-sm sm:text-base">Manage Orders</h4>
+                        <p class="text-xs sm:text-sm text-gray-500">View and manage all orders</p>
+                    </div>
+                </a>
+                <a href="{% url 'payments:payment_history' %}" class="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="p-2 bg-purple-100 rounded-lg mr-3 sm:mr-4">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 text-sm sm:text-base">Payment History</h4>
+                        <p class="text-xs sm:text-sm text-gray-500">View all payment transactions</p>
+                    </div>
+                </a>
+                <a href="{% url 'staff-sellers-list' %}?status=pending" class="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="p-2 bg-yellow-100 rounded-lg mr-3 sm:mr-4">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 text-sm sm:text-base">Pending Applications</h4>
+                        <p class="text-xs sm:text-sm text-gray-500">Review seller applications</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Recent Sellers -->
+    <div class="bg-white rounded-xl shadow">
+        <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-medium text-gray-900">Recent Sellers</h3>
+                <a href="{% url 'staff-sellers-list' %}" class="text-xs sm:text-sm text-blue-600 hover:text-blue-500 flex items-center gap-1">
+                    View all
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for seller in recent_sellers %}
+            <div class="px-4 sm:px-6 py-3 sm:py-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            {% if seller.logo %}
+                            <img src="{{ seller.logo.url }}" alt="{{ seller.store_name }}" class="w-10 h-10 rounded-lg object-cover">
+                            {% else %}
+                            <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ml-3 sm:ml-4">
+                            <h4 class="text-xs sm:text-sm font-medium text-gray-900">{{ seller.store_name }}</h4>
+                            <p class="text-xs sm:text-sm text-gray-500">{{ seller.user.username }} • {{ seller.get_region_display }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 mt-2 sm:mt-0">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if seller.is_verified %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                            {% if seller.is_verified %}Verified{% else %}Pending{% endif %}
+                        </span>
+                        <a href="{% url 'staff-seller-detail' seller.id %}" class="text-xs sm:text-sm text-blue-600 hover:text-blue-500">View</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-4 sm:px-6 py-8 text-center">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <h3 class="mt-2 text-xs sm:text-sm font-medium text-gray-900">No sellers yet</h3>
+                <p class="mt-1 text-xs sm:text-sm text-gray-500">Get started by reviewing seller applications.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock content %} 

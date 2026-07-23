@@ -1,0 +1,448 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load static humanize %}
+{% block title %}Order #{{ order.id }} Details - HubKay{% endblock %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="min-h-screen bg-gray-50 py-4 px-2 sm:px-4 flex flex-col justify-between">
+    <div class="w-full max-w-7xl mx-auto">
+        <!-- Page Header -->
+        <div class="mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Order Details</h1>
+                    <p class="text-gray-600 mt-1 text-sm lg:text-base">Track your order and view all details</p>
+                </div>
+                <a href="{% url 'order_history' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Orders
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-4 md:space-y-6">
+                <!-- Order Header Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-3 md:px-6 md:py-4">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                <div class="bg-white/20 rounded-lg p-2 flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-white">Order #{{ order.id }}</h2>
+                                    <p class="text-blue-100 text-sm">Placed on {{ order.order_date|date:"F j, Y \\a\\t g:i A" }}</p>
+                                </div>
+                            </div>
+                            <div class="text-left md:text-right">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                    {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                                    {% elif order.status == 'shipped' %}bg-purple-100 text-purple-800
+                                    {% elif order.status == 'ordered' %}bg-yellow-100 text-yellow-800
+                                    {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {% if order.status == 'ordered' %}📦 Pending
+                                    {% elif order.status == 'shipped' %}🚚 Shipped
+                                    {% elif order.status == 'delivered' %}✅ Delivered
+                                    {% elif order.status == 'cancelled' %}❌ Cancelled
+                                    {% else %}{{ order.status|title }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Tracking -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3l6-3"></path>
+                        </svg>
+                        Order Tracking
+                    </h3>
+                    
+                    <div class="relative">
+                        <!-- Timeline -->
+                        <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                        
+                        <!-- Timeline Steps -->
+                        <div class="space-y-4 md:space-y-6">
+                            <!-- Order Placed -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center -translate-x-2">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium text-gray-900">Order Placed</h4>
+                                    <p class="text-sm text-gray-600">Your order has been successfully placed and confirmed.</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ order.order_date|date:"F j, Y at g:i A" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Processing -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 {% if order.status == 'ordered' or order.status == 'shipped' or order.status == 'delivered' %}bg-blue-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                                    {% if order.status == 'ordered' or order.status == 'shipped' or order.status == 'delivered' %}
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium {% if order.status == 'ordered' or order.status == 'shipped' or order.status == 'delivered' %}text-gray-900{% else %}text-gray-500{% endif %}">Processing</h4>
+                                    <p class="text-sm {% if order.status == 'ordered' or order.status == 'shipped' or order.status == 'delivered' %}text-gray-600{% else %}text-gray-400{% endif %}">We're preparing your order for shipment.</p>
+                                    {% if order.status == 'ordered' or order.status == 'shipped' or order.status == 'delivered' %}
+                                    <p class="text-xs text-gray-500 mt-1">Expected: {{ order.order_date|date:"F j, Y" }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Shipped -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 {% if order.status == 'shipped' or order.status == 'delivered' %}bg-purple-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                                    {% if order.status == 'shipped' or order.status == 'delivered' %}
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium {% if order.status == 'shipped' or order.status == 'delivered' %}text-gray-900{% else %}text-gray-500{% endif %}">Shipped</h4>
+                                    <p class="text-sm {% if order.status == 'shipped' or order.status == 'delivered' %}text-gray-600{% else %}text-gray-400{% endif %}">Your order is on its way to you.</p>
+                                    {% if order.status == 'shipped' or order.status == 'delivered' %}
+                                    <p class="text-xs text-gray-500 mt-1">Expected: 2-3 business days</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Delivered -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 {% if order.status == 'delivered' %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                                    {% if order.status == 'delivered' %}
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium {% if order.status == 'delivered' %}text-gray-900{% else %}text-gray-500{% endif %}">Delivered</h4>
+                                    <p class="text-sm {% if order.status == 'delivered' %}text-gray-600{% else %}text-gray-400{% endif %}">Your order has been delivered to your address.</p>
+                                    {% if order.status == 'delivered' %}
+                                    <p class="text-xs text-gray-500 mt-1">Delivered on {{ order.order_date|date:"F j, Y" }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Processing Status -->
+                {% if order.payment_method and order.payment_method != 'pay_on_delivery' %}
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                        </svg>
+                        Payment Processing
+                    </h3>
+                    
+                    <div class="relative">
+                        <!-- Timeline -->
+                        <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                        
+                        <!-- Timeline Steps -->
+                        <div class="space-y-4 md:space-y-6">
+                            <!-- Payment Initiated -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center -translate-x-2">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium text-gray-900">Payment Initiated</h4>
+                                    <p class="text-sm text-gray-600">Payment request has been sent to {{ order.payment_method|title }}.</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ order.order_date|date:"F j, Y at g:i A" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Payment Processing -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 {% if order.payment_completed %}bg-green-500{% elif order.payment_method %}bg-blue-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                                    {% if order.payment_completed or order.payment_method %}
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium {% if order.payment_completed or order.payment_method %}text-gray-900{% else %}text-gray-500{% endif %}">Processing Payment</h4>
+                                    <p class="text-sm {% if order.payment_completed or order.payment_method %}text-gray-600{% else %}text-gray-400{% endif %}">
+                                        {% if order.payment_completed %}
+                                            Payment has been successfully processed.
+                                        {% elif order.payment_method %}
+                                            Payment is being processed by {{ order.payment_method|title }}.
+                                        {% else %}
+                                            Payment processing will begin once payment method is selected.
+                                        {% endif %}
+                                    </p>
+                                    {% if order.payment_method and not order.payment_completed %}
+                                    <p class="text-xs text-gray-500 mt-1">Please complete your payment to proceed</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Payment Completed -->
+                            <div class="relative flex items-start">
+                                <div class="absolute left-0 w-8 h-8 {% if order.payment_completed %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                                    {% if order.payment_completed %}
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-8">
+                                    <h4 class="font-medium {% if order.payment_completed %}text-gray-900{% else %}text-gray-500{% endif %}">Payment Completed</h4>
+                                    <p class="text-sm {% if order.payment_completed %}text-gray-600{% else %}text-gray-400{% endif %}">
+                                        {% if order.payment_completed %}
+                                            Payment has been successfully completed and confirmed.
+                                        {% else %}
+                                            Payment completion will be confirmed once processed.
+                                        {% endif %}
+                                    </p>
+                                    {% if order.payment_completed %}
+                                    <p class="text-xs text-gray-500 mt-1">Payment confirmed</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if order.payment_method and not order.payment_completed %}
+                    <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-yellow-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            <div>
+                                <h4 class="text-sm font-medium text-yellow-800">Payment Pending</h4>
+                                <p class="text-sm text-yellow-700 mt-1">Please complete your {{ order.payment_method|title }} payment to proceed with your order.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Order Items -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                        Order Items ({{ order.order_products.count }})
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% for item in order.order_products.all %}
+                        <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex-shrink-0">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" 
+                                     alt="{{ item.product.name }}"
+                                     class="w-16 h-16 object-cover rounded-lg border border-gray-200">
+                                {% else %}
+                                <div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-sm font-medium text-gray-900 truncate">{{ item.product.name }}</h4>
+                                <p class="text-sm text-gray-500 truncate">{{ item.product.description|truncatewords:10 }}</p>
+                                {% if item.product.seller %}
+                                <p class="text-xs text-gray-400 mt-1">Sold by {{ item.product.seller.store_name|default:item.product.seller.user.username }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex flex-col items-end min-w-[100px]">
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-gray-900">GHS {{ item.price_at_purchase|intcomma }}</p>
+                                    <p class="text-xs text-gray-500">Qty: {{ item.quantity }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-semibold text-green-600">GHS {{ item.total_price|intcomma }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-4 md:space-y-6">
+                <!-- Order Summary -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Order Summary
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span class="font-medium">GHS {{ order.total_price|intcomma }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Delivery Fee</span>
+                            <span class="font-medium">
+                                {% if order.total_price >= 150 %}
+                                    <span class="text-green-600">Free</span>
+                                {% else %}
+                                    GHS 15.00
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="border-t pt-3">
+                            <div class="flex justify-between text-lg font-semibold">
+                                <span>Total</span>
+                                <span class="text-green-600">GHS {{ order.total_price|intcomma }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Information -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Delivery Information
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">
+                                {{ order.buyer.profile.full_name|default:order.buyer.username }}
+                            </p>
+                            <p class="text-sm text-gray-600">
+                                {{ order.shipping_address|default:order.buyer.profile.address|default:"Address not specified" }}
+                            </p>
+                            <p class="text-sm text-gray-600">
+                                {{ order.buyer.profile.location|default:"Location not specified" }}
+                            </p>
+                            {% if order.buyer.profile.phone_number %}
+                            <p class="text-sm text-gray-600">
+                                📞 {{ order.buyer.profile.phone_number }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Information -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                        </svg>
+                        Payment Information
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Payment Method</span>
+                            <span class="text-sm font-medium">
+                                {% if order.payment_method %}
+                                    {{ order.payment_method|title }}
+                                {% else %}
+                                    Pay on Delivery
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Payment Status</span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if order.payment_completed %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {% if order.payment_completed %}✅ Paid{% else %}⏳ Pending{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Actions -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Actions</h3>
+                    
+                    <div class="space-y-3">
+                        {% if order.status == 'delivered' %}
+                        <a href="{% url "reviews" %}" class="">
+                            <button class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                </svg>
+                                Write Review
+                            </button>
+                        </a>
+                        {% endif %}
+                        
+                        {% if order.status == 'ordered' %}
+                        <button class="w-full bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3l6-3"></path>
+                            </svg>
+                            Track Order
+                        </button>
+                        {% endif %}
+                        
+                        <button class="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Need Help?
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "core/partials/footer.html" %}
+{% endblock %}

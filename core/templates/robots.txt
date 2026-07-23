@@ -1,0 +1,11 @@
+<!-- templates/robots.txt -->
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /cart/add/
+Disallow: /checkout/process/
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://hubkay.onrender.com/sitemap.xml

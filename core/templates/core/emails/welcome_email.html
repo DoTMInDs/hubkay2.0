@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to {{ site_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        .welcome-text {
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .button {
+            display: inline-block;
+            background-color: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .highlight {
+            background-color: #fef3c7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">{{ site_name }}</div>
+            <h1>Welcome to Our Community! 🎉</h1>
+        </div>
+        
+        <div class="content">
+            <p class="welcome-text">Hi {{ user.first_name|default:user.username }},</p>
+            
+            <p>Thank you for joining {{ site_name }}! We're excited to have you as part of our community.</p>
+            
+            <div class="highlight">
+                <strong>Your Account Details:</strong><br>
+                Username: {{ user.username }}<br>
+                Email: {{ user.email }}<br>
+                Account Type: {{ user.get_user_type_display }}
+            </div>
+            
+            <p>Here's what you can do with your new account:</p>
+            <ul>
+                <li>Browse and purchase products from our marketplace</li>
+                <li>Track your orders and view order history</li>
+                <li>Leave reviews for products you've purchased</li>
+                <li>Manage your profile and preferences</li>
+                {% if user.is_buyer %}
+                <li>Apply to become a seller and start your own business</li>
+                {% endif %}
+            </ul>
+            
+            <p>Ready to start shopping? Click the button below to explore our products:</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}" class="button">
+                    Start Shopping Now
+                </a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
+            <p>Thank you for choosing {{ site_name }}!</p>
+            <p><small>This email was sent to {{ user.email }}. If you didn't create this account, please ignore this email.</small></p>
+        </div>
+    </div>
+</body>
+</html> 

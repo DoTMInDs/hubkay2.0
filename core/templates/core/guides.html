@@ -1,0 +1,303 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block meta_description %}HubKay Buyer & Seller Guides - Learn how to find great deals, verify products, stay safe, and protect yourself on our marketplace.{% endblock %}
+{% block title %}Shopping & Seller Guides - HubKay{% endblock %}
+{% block og_title %}HubKay Guides - Shop Smart & Sell Successfully{% endblock %}
+{% block og_description %}Comprehensive guides for buyers and sellers on HubKay. Learn shopping tips, product verification, safety, and selling best practices.{% endblock %}
+
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="bg-white">
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">HubKay Shopping & Selling Guides</h1>
+                <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                    Learn how to get the most out of HubKay - from finding the perfect products to growing your business
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-12 md:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Buyer Guides -->
+            <div class="mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">Buyer's Guides</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Guide 1 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-blue-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">How to Find Great Deals on HubKay</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Discovering amazing products at competitive prices is easy on HubKay. Here's how to maximize your savings:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Use category filters to narrow down your search</li>
+                            <li>✓ Sort by price to find budget-friendly options</li>
+                            <li>✓ Check seller ratings before purchasing</li>
+                            <li>✓ Look for items with "Pay on Delivery" for added security</li>
+                            <li>✓ Read customer reviews to ensure product quality</li>
+                            <li>✓ Compare prices across multiple sellers for the best value</li>
+                        </ul>
+                    </div>
+
+                    <!-- Guide 2 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-green-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Verifying Product Quality</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Ensure you receive genuine, high-quality products by following these verification tips:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Check product images for clarity and detail</li>
+                            <li>✓ Read full product descriptions carefully</li>
+                            <li>✓ Look for verified seller badges</li>
+                            <li>✓ Review customer ratings and comments</li>
+                            <li>✓ Ask sellers questions about specifications</li>
+                            <li>✓ Compare with similar products from other sellers</li>
+                        </ul>
+                    </div>
+
+                    <!-- Guide 3 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-red-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Staying Safe While Shopping</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Your safety is our priority. Follow these guidelines to shop securely:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Use "Pay on Delivery" for added security</li>
+                            <li>✓ Never share personal financial information via messages</li>
+                            <li>✓ Verify seller information before purchasing</li>
+                            <li>✓ Inspect packages before accepting delivery</li>
+                            <li>✓ Keep all transaction records and messages</li>
+                            <li>✓ Report suspicious sellers to our support team</li>
+                        </ul>
+                    </div>
+
+                    <!-- Guide 4 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-yellow-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Understanding Product Categories</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            HubKay offers a wide variety of products. Here's what to expect:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Electronics - phones, laptops, accessories</li>
+                            <li>✓ Fashion - clothing, footwear, accessories</li>
+                            <li>✓ Home & Garden - furniture, decorations, appliances</li>
+                            <li>✓ Beauty & Health - skincare, health products</li>
+                            <li>✓ Sports & Outdoors - equipment and accessories</li>
+                            <li>✓ Books & Media - educational and entertainment items</li>
+                        </ul>
+                    </div>
+
+                    <!-- Guide 5 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-indigo-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Delivery & Returns Made Easy</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Understanding our delivery and return policies ensures a smooth experience:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Free delivery on orders above GHS 150</li>
+                            <li>✓ Standard delivery: 3-7 working days</li>
+                            <li>✓ 15-day return policy for eligible items</li>
+                            <li>✓ Return shipping varies by seller</li>
+                            <li>✓ Track your order status in real-time</li>
+                            <li>✓ Contact support for delivery issues</li>
+                        </ul>
+                    </div>
+
+                    <!-- Guide 6 -->
+                    <div class="bg-gray-50 rounded-xl p-8 border-l-4 border-pink-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Reading & Writing Reviews</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Reviews help build our community and assist other shoppers:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Read reviews to learn from other buyers' experiences</li>
+                            <li>✓ Write honest reviews after receiving your purchase</li>
+                            <li>✓ Include specific details about quality and performance</li>
+                            <li>✓ Rate accurately: consider both positives and negatives</li>
+                            <li>✓ Help the community by sharing your experience</li>
+                            <li>✓ Report fake or inappropriate reviews to support</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-16 border-t-2 border-gray-200"></div>
+
+            <!-- Seller Guides -->
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">Seller's Guides</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Seller Guide 1 -->
+                    <div class="bg-green-50 rounded-xl p-8 border-l-4 border-green-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Getting Started as a Seller</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Join thousands of successful sellers on HubKay:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Complete seller verification process</li>
+                            <li>✓ Set up your business profile</li>
+                            <li>✓ Add detailed business information</li>
+                            <li>✓ Agree to seller terms and policies</li>
+                            <li>✓ Set up your payment method</li>
+                            <li>✓ Start listing products</li>
+                        </ul>
+                    </div>
+
+                    <!-- Seller Guide 2 -->
+                    <div class="bg-green-50 rounded-xl p-8 border-l-4 border-green-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Creating Winning Product Listings</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Great product listings drive sales and build trust:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Use clear, descriptive product titles</li>
+                            <li>✓ Write detailed product descriptions</li>
+                            <li>✓ Upload high-quality product images</li>
+                            <li>✓ Set competitive prices</li>
+                            <li>✓ Include all important specifications</li>
+                            <li>✓ Respond quickly to buyer inquiries</li>
+                        </ul>
+                    </div>
+
+                    <!-- Seller Guide 3 -->
+                    <div class="bg-green-50 rounded-xl p-8 border-l-4 border-green-600">
+                        <div class="flex items-center gap-3 mb-4">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <h3 class="text-xl font-bold text-gray-900">Building Your Seller Reputation</h3>
+                        </div>
+                        <p class="text-gray-600 leading-relaxed mb-4">
+                            Reputation is key to long-term success on HubKay:
+                        </p>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>✓ Maintain excellent customer service</li>
+                            <li>✓ Ship orders quickly and carefully</li>
+                            <li>✓ Respond to customer reviews professionally</li>
+                            <li>✓ Resolve disputes fairly and promptly</li>
+                            <li>✓ Keep products accurately described</li>
+                            <li>✓ Aim for 5-star seller rating</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="mt-16 pt-16 border-t-2 border-gray-200">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">Frequently Asked Questions</h2>
+                
+                <div class="space-y-6 max-w-3xl">
+                    <details class="bg-gray-50 rounded-lg p-6 cursor-pointer group">
+                        <summary class="font-semibold text-gray-900 flex items-center justify-between">
+                            <span>How long does delivery take on HubKay?</span>
+                            <span class="transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <p class="text-gray-600 mt-4">Standard delivery typically takes 3-7 working days throughout Ghana. You can track your order status in real-time through our app or website. Express delivery options may be available for certain products and locations.</p>
+                    </details>
+
+                    <details class="bg-gray-50 rounded-lg p-6 cursor-pointer group">
+                        <summary class="font-semibold text-gray-900 flex items-center justify-between">
+                            <span>What is your refund policy?</span>
+                            <span class="transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <p class="text-gray-600 mt-4">We offer a 15-day return policy on eligible items. If you receive a defective product or it doesn't match the description, you can return it for a full refund. Visit our Disclaimer page for complete details on the return process.</p>
+                    </details>
+
+                    <details class="bg-gray-50 rounded-lg p-6 cursor-pointer group">
+                        <summary class="font-semibold text-gray-900 flex items-center justify-between">
+                            <span>Is it safe to use "Pay on Delivery"?</span>
+                            <span class="transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <p class="text-gray-600 mt-4">Yes! "Pay on Delivery" is one of our safest payment options. You can inspect the product before paying, reducing the risk of fraud or receiving incorrect items. This is our most popular payment method among Ghanaian customers.</p>
+                    </details>
+
+                    <details class="bg-gray-50 rounded-lg p-6 cursor-pointer group">
+                        <summary class="font-semibold text-gray-900 flex items-center justify-between">
+                            <span>How do I become a seller on HubKay?</span>
+                            <span class="transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <p class="text-gray-600 mt-4">Visit our "Become a Seller" page and follow the registration process. You'll need to verify your identity and business details, then our team will review your application before you can start selling.</p>
+                    </details>
+
+                    <details class="bg-gray-50 rounded-lg p-6 cursor-pointer group">
+                        <summary class="font-semibold text-gray-900 flex items-center justify-between">
+                            <span>How do sellers get paid?</span>
+                            <span class="transition group-open:rotate-180">▼</span>
+                        </summary>
+                        <p class="text-gray-600 mt-4">Sellers receive payment for confirmed orders within 7 working days of product delivery. We use secure payment methods including bank transfers and mobile money. All transactions are protected for both buyers and sellers.</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold mb-4">Ready to Get Started?</h2>
+            <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                Whether you're a buyer looking for great deals or a seller ready to grow your business, HubKay is here to help.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'all-product' %}" class="bg-white text-blue-600 font-semibold px-8 py-3 rounded-lg hover:bg-gray-100 transition">
+                    Start Shopping
+                </a>
+                <a href="{% url 'become-seller' %}" class="border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white hover:text-blue-600 transition">
+                    Become a Seller
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% include "core/partials/footer.html" %}
+{% endblock content %}

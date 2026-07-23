@@ -1,0 +1,667 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %} 
+{% block meta_description %}HubKay - Ghana's trusted online marketplace. Shop quality products from verified sellers with secure payments and fast delivery. Over 50K products across multiple categories.{% endblock %}
+{% block title %}HubKay - Trusted Online Marketplace in Ghana{% endblock title %}
+{% block og_title %}HubKay - Shop Quality Products from Verified Sellers{% endblock %}
+{% block og_description %}Discover 50K+ products from verified sellers across Ghana. Secure payments, fast delivery, and excellent customer service. Start shopping today!{% endblock %}
+
+{% block content %}
+<!-- Schema.org structured data for Organization and WebSite -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "HubKay",
+  "url": "https://hubkay.onrender.com",
+  "logo": "https://hubkay.onrender.com{% static 'assets/big-esse-(1).png' %}",
+  "sameAs": [
+    "https://www.facebook.com/hubkay",
+    "https://www.twitter.com/hubkay"
+  ],
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://hubkay.onrender.com/product/all/?search={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "HubKay",
+  "url": "https://hubkay.onrender.com",
+  "logo": "https://hubkay.onrender.com{% static 'assets/big-esse-(1).png' %}",
+  "description": "HubKay is a trusted online marketplace connecting buyers and sellers across Ghana with secure payments and fast delivery.",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Customer Support",
+    "email": "essetech3@gmail.com",
+    "url": "https://hubkay.onrender.com/contact-us/"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Accra",
+    "addressCountry": "GH"
+  }
+}
+</script>
+
+{% include "core/partials/nav.html" %}
+
+{% if messages %}
+<div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999] px-2 sm:px-0" role="alert">
+    {% for message in messages %}
+    <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+        {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+        {% elif message.tags == 'error' %}bg-red-100 text-red-800
+        {% else %}bg-green-200 text-green-800{% endif %}" role="alert">
+        <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+            {% if message.tags == 'error' %}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 
+                16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 
+                13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 
+                5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+            </svg>
+            {% else %}
+            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+            </svg>
+            {% endif %}
+            <span class="sr-only">Check icon</span>
+        </div>
+        <div class="ms-3 text-sm font-normal">{{ message }}</div>
+        <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+            <span class="sr-only">Close</span>
+            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            </svg>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if homepage %}
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-r from-blue-600 to-purple-700 text-white overflow-hidden">
+    <div class="absolute inset-0 bg-black opacity-20"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+            <div class="space-y-6 sm:space-y-8">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
+                    Discover Amazing Products
+                    <span class="block text-yellow-300">At Great Prices</span>
+                </h1>
+                <p class="text-base sm:text-lg text-blue-100 max-w-lg">
+                    Shop from verified sellers across Ghana. Quality products, secure payments, and fast delivery to your doorstep.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <a href="{% url 'all-product' %}" class="bg-yellow-400 text-gray-900 px-6 py-3 rounded-xl font-semibold hover:bg-yellow-300 transition-colors text-center text-base sm:text-lg shadow-md">
+                        Start Shopping
+                    </a>
+                    <a href="{% url 'become-seller' %}" class="border-2 border-white text-white px-6 py-3 rounded-xl font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center text-base sm:text-lg shadow-md">
+                        Become a Seller
+                    </a>
+                </div>
+            </div>
+            <div class="hidden lg:block">
+                <img src="{% static 'assets/banner-bg.jpg' %}" alt="Shopping" class="rounded-2xl shadow-2xl">
+            </div>
+        </div>
+        <!-- Floating Action Button for mobile -->
+        <a href="{% url 'all-product' %}" class="fixed bottom-20 right-4 z-50 sm:hidden bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg p-4 flex items-center justify-center transition">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h4l3-8 4 16 3-8h4" />
+            </svg>
+        </a>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-8 sm:py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div class="text-center mb-8 sm:mb-12">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-4">Shop by Category</h2>
+            <p class="text-base sm:text-lg text-gray-600">Find what you're looking for in our curated categories</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-6">
+            {% for category in categories %}
+            <a href="{% url 'all-product' %}?category={{ category.id }}" class="group">
+                <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow p-4 sm:p-6 text-center flex flex-col items-center">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-4 rounded-lg object-cover">
+                    {% else %}
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-4 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    <h3 class="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors text-xs sm:text-base">{{ category.name }}</h3>
+                    <p class="text-xs text-gray-500 mt-1">{{ category.product_count }} products</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products Section -->
+{% if featured_products %}
+<section class="py-8 sm:py-16">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between mb-8 sm:mb-12 gap-2 sm:gap-0">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Featured Products</h2>
+                <p class="text-base sm:text-lg text-gray-600">Handpicked products from our top sellers</p>
+            </div>
+            <a href="{% url 'all-product' %}" class="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-2 text-base sm:text-lg">
+                View All
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {% for product in featured_products %}
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden group">
+                <a href="{% url 'product-detail' product_id=product.id %}">
+                    <div class="relative">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-40 sm:h-48 object-cover group-hover:scale-105 transition-transform">
+                        {% else %}
+                        <div class="w-full h-40 sm:h-48 bg-gray-200 flex items-center justify-center">
+                            <svg class="w-10 h-10 sm:w-12 sm:h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        <div class="absolute top-2 left-2">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pay on Delivery</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <button class="text-gray-400 hover:text-red-500 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2 text-base sm:text-lg">{{ product.name }}</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2">{{ product.description|truncatewords:10 }}</p>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-base sm:text-lg font-bold text-gray-900">GHS {{ product.price|intcomma }}</p>
+                                {% if product.canceled_price %}
+                                <p class="text-xs sm:text-sm text-gray-500 line-through">GHS {{ product.canceled_price|intcomma }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center text-yellow-400">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                </svg>
+                                <span class="text-xs sm:text-sm text-gray-600 ml-1">{{ product.average_rating|default:"0" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Arrivals Section -->
+{% if new_arrivals %}
+<section class="py-8 sm:py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between mb-8 sm:mb-12 gap-2 sm:gap-0">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">New Arrivals</h2>
+                <p class="text-base sm:text-lg text-gray-600">Fresh products just added to our marketplace</p>
+            </div>
+            <a href="{% url 'all-product' %}" class="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-2 text-base sm:text-lg">
+                View All
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {% for product in new_arrivals %}
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden group">
+                <a href="{% url 'product-detail' product_id=product.id %}">
+                    <div class="relative">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-40 sm:h-48 object-cover group-hover:scale-105 transition-transform">
+                        {% else %}
+                        <div class="w-full h-40 sm:h-48 bg-gray-200 flex items-center justify-center">
+                            <svg class="w-10 h-10 sm:w-12 sm:h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        <div class="absolute top-2 left-2">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pay on Delivery</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <button class="text-gray-400 hover:text-red-500 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2 text-base sm:text-lg">{{ product.name }}</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-3 line-clamp-2">{{ product.description|truncatewords:10 }}</p>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-base sm:text-lg font-bold text-gray-900">GHS {{ product.price|intcomma }}</p>
+                                {% if product.canceled_price %}
+                                <p class="text-xs sm:text-sm text-gray-500 line-through">GHS {{ product.canceled_price|intcomma }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex items-center text-yellow-400">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                </svg>
+                                <span class="text-xs sm:text-sm text-gray-600 ml-1">{{ product.average_rating|default:"0" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Popular Products Section -->
+{% if popular_products %}
+<section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Popular Products</h2>
+                <p class="text-lg text-gray-600">Most loved products by our customers</p>
+            </div>
+            <a href="{% url 'all-product' %}" class="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-2">
+                View All
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in popular_products %}
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden group">
+                <a href="{% url 'product-detail' product_id=product.id %}">
+                    <div class="relative">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform">
+                        {% else %}
+                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        <div class="absolute top-2 left-2">
+                            <span class="bg-orange-500 text-white text-xs px-2 py-1 rounded-full">Popular</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2">{{ product.name }}</h3>
+                        <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ product.description|truncatewords:10 }}</p>
+                        <div class="flex items-center justify-between">
+                            <p class="text-lg font-bold text-gray-900">GHS {{ product.price|intcomma }}</p>
+                            <div class="flex items-center text-yellow-400">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                </svg>
+                                <span class="text-sm text-gray-600 ml-1">{{ product.average_rating|default:"0" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Why Choose HubKay Section (E-E-A-T) -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Why Shop on HubKay?</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                We're committed to providing a safe, transparent, and rewarding shopping experience
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Trust Badge 1 -->
+            <div class="text-center">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Verified Sellers Only</h3>
+                <p class="text-gray-600">All sellers undergo strict verification to ensure authenticity and reliability</p>
+            </div>
+            
+            <!-- Trust Badge 2 -->
+            <div class="text-center">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Secure Payments</h3>
+                <p class="text-gray-600">Pay on delivery or use our secure payment gateway for online transactions</p>
+            </div>
+            
+            <!-- Trust Badge 3 -->
+            <div class="text-center">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Fast Delivery</h3>
+                <p class="text-gray-600">Quick and reliable delivery to your location across Ghana</p>
+            </div>
+            
+            <!-- Trust Badge 4 -->
+            <div class="text-center">
+                <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">24/7 Support</h3>
+                <p class="text-gray-600">Our customer support team is always ready to assist you</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section (E-E-A-T) -->
+<section class="py-16 bg-gradient-to-r from-blue-600 to-purple-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">50K+</div>
+                <div class="text-blue-100">Products Listed</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">1000+</div>
+                <div class="text-blue-100">Verified Sellers</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">10K+</div>
+                <div class="text-blue-100">Happy Customers</div>
+            </div>
+            <div>
+                <div class="text-4xl md:text-5xl font-bold mb-2">99%</div>
+                <div class="text-blue-100">Satisfaction Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section (E-E-A-T) -->
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">How HubKay Works</h2>
+            <p class="text-lg text-gray-600">Shopping online has never been easier</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <!-- Step 1 -->
+            <div class="relative">
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                        1
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Browse Products</h3>
+                    <p class="text-gray-600">Search thousands of quality products from verified sellers across Ghana</p>
+                </div>
+                <div class="hidden md:block absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="relative">
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="bg-green-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                        2
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Add to Cart</h3>
+                    <p class="text-gray-600">Select your favorite items and add them to your shopping cart</p>
+                </div>
+                <div class="hidden md:block absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="relative">
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="bg-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                        3
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Checkout</h3>
+                    <p class="text-gray-600">Complete your order with secure payment or pay on delivery option</p>
+                </div>
+                <div class="hidden md:block absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Step 4 -->
+            <div>
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="bg-yellow-600 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                        4
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Receive & Enjoy</h3>
+                    <p class="text-gray-600">Get your products delivered to your doorstep and enjoy shopping!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-12">
+            <a href="{% url 'guides' %}" class="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-2 justify-center">
+                Learn More About Shopping on HubKay
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Trust & Security Section (E-E-A-T) -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-6">Your Safety is Our Priority</h2>
+                <p class="text-lg text-gray-600 mb-6">
+                    At HubKay, we take security seriously. Every transaction on our platform is protected with industry-standard security measures to ensure your peace of mind.
+                </p>
+                
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-1">Buyer Protection</h3>
+                            <p class="text-gray-600">All purchases are covered by our buyer protection guarantee</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-1">Secure Data</h3>
+                            <p class="text-gray-600">Your personal information is encrypted and never shared</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <svg class="w-6 h-6 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-1">Verified Reviews</h3>
+                            <p class="text-gray-600">All reviews come from real customers who made actual purchases</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <a href="{% url 'faq' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition inline-block">
+                        Learn More About Safety
+                    </a>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl p-8 lg:p-12">
+                <div class="text-center">
+                    <svg class="w-32 h-32 mx-auto text-blue-600 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">100% Secure Shopping</h3>
+                    <p class="text-gray-700">
+                        Shop with confidence knowing that every transaction is protected
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-16 bg-blue-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl font-bold mb-4">Ready to Start Selling?</h2>
+        <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+            Join thousands of sellers on HubKay and reach customers across Ghana. Start your business journey today!
+        </p>
+        <a href="{% url 'become-seller' %}" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-block">
+            Become a Seller
+        </a>
+    </div>
+</section>
+
+{% else %}
+<!-- Search Results Section -->
+<section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                {% if search_query %}
+                Search Results for "{{ search_query }}"
+                {% elif category_id %}
+                Products in Category
+                {% else %}
+                All Products
+                {% endif %}
+            </h1>
+            <p class="text-lg text-gray-600">
+                {% if search_query %}
+                Found {{ products.count }} product{{ products.count|pluralize }}
+                {% else %}
+                Browse our complete collection
+                {% endif %}
+            </p>
+        </div>
+        
+        {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in products %}
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden group">
+                <a href="{% url 'product-detail' product_id=product.id %}">
+                    <div class="relative">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform">
+                        {% else %}
+                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        <div class="absolute top-2 left-2">
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pay on Delivery</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2 line-clamp-2">{{ product.name }}</h3>
+                        <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ product.description|truncatewords:10 }}</p>
+                        <div class="flex items-center justify-between">
+                            <p class="text-lg font-bold text-gray-900">GHS {{ product.price|intcomma }}</p>
+                            <div class="flex items-center text-yellow-400">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                </svg>
+                                <span class="text-sm text-gray-600 ml-1">{{ product.average_rating|default:"0" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+            <p class="text-gray-600">Try adjusting your search criteria or browse our categories.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% include "core/partials/footer.html" %}
+
+<style>
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+
+{% endblock %}

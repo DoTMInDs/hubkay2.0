@@ -1,0 +1,237 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Payment Processing - HubKay{% endblock %}
+
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="min-h-screen bg-gray-50 py-4 px-2 sm:px-4 flex flex-col justify-between">
+    <div class="w-full max-w-md sm:max-w-7xl mx-auto">
+        <!-- Page Header -->
+        <div class="mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Payment Processing</h1>
+                    <p class="text-gray-600 mt-1 text-sm">Track the status of your payment transactions</p>
+                </div>
+                <a href="{% url 'payments:payment_history' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Payment History
+                </a>
+            </div>
+        </div>
+        <!-- Payment Status Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3">
+                <div class="p-2 bg-blue-100 rounded-lg">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-600">Pending Payments</p>
+                    <p class="text-base font-bold text-gray-900">{{ pending_payments_count }}</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3">
+                <div class="p-2 bg-green-100 rounded-lg">
+                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-600">Completed Payments</p>
+                    <p class="text-base font-bold text-gray-900">{{ completed_payments_count }}</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex items-center gap-3">
+                <div class="p-2 bg-red-100 rounded-lg">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-600">Failed Payments</p>
+                    <p class="text-base font-bold text-gray-900">{{ failed_payments_count }}</p>
+                </div>
+            </div>
+        </div>
+        <!-- Payment Processing Timeline -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+            <h3 class="text-base font-semibold text-gray-900 mb-4 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Payment Processing Timeline
+            </h3>
+            <div class="relative">
+                <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                <div class="space-y-6">
+                    <!-- Payment Initiated -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center -translate-x-2">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-8">
+                            <h4 class="font-medium text-gray-900">Payment Initiated</h4>
+                            <p class="text-sm text-gray-600">Payment request has been sent to the payment processor.</p>
+                            <p class="text-xs text-gray-500 mt-1">This happens immediately when you select a payment method</p>
+                        </div>
+                    </div>
+
+                    <!-- Payment Processing -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-0 w-8 h-8 {% if has_pending_payments %}bg-blue-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                            {% if has_pending_payments %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="ml-8">
+                            <h4 class="font-medium {% if has_pending_payments %}text-gray-900{% else %}text-gray-500{% endif %}">Processing Payment</h4>
+                            <p class="text-sm {% if has_pending_payments %}text-gray-600{% else %}text-gray-400{% endif %}">
+                                {% if has_pending_payments %}
+                                    Payment is being processed by the payment processor. This usually takes a few minutes.
+                                {% else %}
+                                    Payment processing will begin once a payment is initiated.
+                                {% endif %}
+                            </p>
+                            {% if has_pending_payments %}
+                            <p class="text-xs text-gray-500 mt-1">Please wait while we process your payment</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment Verification -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-0 w-8 h-8 {% if has_completed_payments %}bg-green-500{% elif has_pending_payments %}bg-blue-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                            {% if has_completed_payments or has_pending_payments %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="ml-8">
+                            <h4 class="font-medium {% if has_completed_payments or has_pending_payments %}text-gray-900{% else %}text-gray-500{% endif %}">Payment Verification</h4>
+                            <p class="text-sm {% if has_completed_payments or has_pending_payments %}text-gray-600{% else %}text-gray-400{% endif %}">
+                                {% if has_completed_payments %}
+                                    Payment has been verified and confirmed by the payment processor.
+                                {% elif has_pending_payments %}
+                                    Payment is being verified by the payment processor.
+                                {% else %}
+                                    Payment verification will occur after processing.
+                                {% endif %}
+                            </p>
+                            {% if has_completed_payments %}
+                            <p class="text-xs text-gray-500 mt-1">Payment verified successfully</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment Completed -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-0 w-8 h-8 {% if has_completed_payments %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full flex items-center justify-center -translate-x-2">
+                            {% if has_completed_payments %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="ml-8">
+                            <h4 class="font-medium {% if has_completed_payments %}text-gray-900{% else %}text-gray-500{% endif %}">Payment Completed</h4>
+                            <p class="text-sm {% if has_completed_payments %}text-gray-600{% else %}text-gray-400{% endif %}">
+                                {% if has_completed_payments %}
+                                    Payment has been successfully completed and your order is being processed.
+                                {% else %}
+                                    Payment completion will be confirmed once verification is complete.
+                                {% endif %}
+                            </p>
+                            {% if has_completed_payments %}
+                            <p class="text-xs text-gray-500 mt-1">Your order is now being processed</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Payment Transactions -->
+        {% if recent_payments %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mt-6">
+            <h3 class="text-base font-semibold text-gray-900 mb-4 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                </svg>
+                Recent Payment Transactions
+            </h3>
+            <div class="space-y-3">
+                {% for payment in recent_payments %}
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-medium text-gray-900">Payment #{{ payment.id }}</h4>
+                            <p class="text-xs text-gray-500">{{ payment.payment_method|title }} • {{ payment.created_at|date:"F j, Y" }}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-right">
+                        <div>
+                            <p class="text-xs font-medium text-gray-900">GHS {{ payment.amount|intcomma }}</p>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if payment.status == 'completed' %}bg-green-100 text-green-800
+                                {% elif payment.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elif payment.status == 'failed' %}bg-red-100 text-red-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {% if payment.status == 'completed' %}✅ Completed
+                                {% elif payment.status == 'pending' %}⏳ Pending
+                                {% elif payment.status == 'failed' %}❌ Failed
+                                {% else %}{{ payment.status|title }}{% endif %}
+                            </span>
+                        </div>
+                        {% if payment.order %}
+                        <a href="{% url 'order_detail' payment.order.id %}" class="w-full sm:w-auto inline-flex items-center justify-center px-3 py-2 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                            View Order
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 text-center">
+                <a href="{% url 'payments:payment_history' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-xs font-medium">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    View All Payments
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% include "core/partials/footer.html" %}
+{% endblock %} 

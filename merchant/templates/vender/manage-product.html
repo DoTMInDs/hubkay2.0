@@ -1,0 +1,511 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+    {% include "partials/nav.html" %}
+{% if messages %}
+       <div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999]" role="alert">
+           {% for message in messages %}
+           <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+               {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+               {% elif message.tags == 'error' %}bg-red-100 text-red-800
+               {% else %}bg-blue-100 text-blue-800{% endif %}" role="alert">
+               <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+                   {% if message.tags == 'error' %}
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                       <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 
+                       16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 
+                       13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 
+                       5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+                   </svg>
+                   {% else %}
+                   <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                       <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+                   </svg>
+                   {% endif %}
+                   <span class="sr-only">Check icon</span>
+               </div>
+               <div class="ms-3 text-sm font-normal">{{ message }}</div>
+               <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+                   <span class="sr-only">Close</span>
+                   <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                   </svg>
+               </button>
+           </div>
+           {% endfor %}
+       </div>
+{% endif %}  
+
+<div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 mt-2 md:mb-0 mb-24">
+  <!-- Header Section -->
+  <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-4 mb-4 shadow-lg sticky top-0 z-20 flex flex-col gap-2">
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-2 md:gap-4">
+      <div class="flex flex-col gap-2 md:gap-0 md:flex-row md:items-center">
+        <div class="flex gap-2 w-full md:w-auto">
+          <a href="{% url 'vender-center' %}" class="w-full md:w-auto text-white font-semibold text-xs flex items-center justify-center hover:text-blue-100 transition-colors bg-white/20 px-3 py-2 rounded-lg">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            Dashboard
+          </a>
+          <a href="{% url 'seller-orders' %}" class="w-full md:w-auto text-white font-semibold text-xs flex items-center justify-center hover:text-blue-100 transition-colors bg-white/20 px-3 py-2 rounded-lg">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            View Orders
+          </a>
+          <a href="{% url 'add-product' %}" class="w-full md:w-auto text-white font-semibold text-xs flex items-center justify-center hover:text-blue-100 transition-colors bg-green-600/80 px-3 py-2 rounded-lg">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Add Product
+          </a>
+        </div>
+      </div>
+      <div class="mt-2 md:mt-0">
+        <h1 class="text-white text-lg font-bold flex items-center">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          Manage Products
+        </h1>
+        <p class="text-blue-100 text-xs">Manage your product inventory and listings</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Dashboard -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-4">
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <div class="flex items-center">
+        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-600">Total Products</p>
+          <p class="text-2xl font-bold text-gray-900">{{ products.count }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <div class="flex items-center">
+        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-600">Active Products</p>
+          <p class="text-2xl font-bold text-gray-900">{{ products.count }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <div class="flex items-center">
+        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mr-4">
+          <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-600">Total Value</p>
+          <p class="text-2xl font-bold text-gray-900">GH₵ {{ total_value|default:"0" }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+      <div class="flex items-center">
+        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+          <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-600">Total Views</p>
+          <p class="text-2xl font-bold text-gray-900">{{ total_views|default:"0" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="bg-white rounded-lg shadow-md p-4 mb-4 border border-gray-200">
+    <div class="flex flex-col gap-3 lg:flex-row lg:gap-4 items-center justify-between">
+      <div class="flex-1 w-full lg:w-auto">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+          <input type="text" id="search-input" placeholder="Search products by name, description..." class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-3 md:p-4 transition-colors">
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 md:gap-3 w-full sm:w-auto">
+        <select id="category-filter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-3 md:p-4 transition-colors w-full sm:w-auto">
+          <option value="">All Categories</option>
+          {% for category in categories %}
+            <option value="{{ category.name }}">{{ category.name }}</option>
+          {% endfor %}
+        </select>
+        <select id="sort-filter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-3 md:p-4 transition-colors w-full sm:w-auto">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="name">Name A-Z</option>
+        </select>
+        <button id="bulk-actions-btn" class="text-gray-700 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 py-3 md:px-5 md:py-4 transition-colors flex items-center w-full sm:w-auto">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          Bulk Actions
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Actions Panel -->
+  <div id="bulk-actions-panel" class="bg-white rounded-lg shadow-md p-4 mb-4 border border-gray-200 hidden">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <label class="flex items-center">
+          <input type="checkbox" id="select-all" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+          <span class="ml-2 text-sm font-medium text-gray-700">Select All</span>
+        </label>
+        <span id="selected-count" class="text-sm text-gray-500">0 items selected</span>
+      </div>
+      <div class="flex flex-col gap-2 sm:flex-row sm:gap-2 w-full sm:w-auto">
+        <button id="bulk-delete" class="text-red-600 bg-red-50 hover:bg-red-100 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-3 md:px-5 md:py-4 transition-colors flex items-center w-full sm:w-auto">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          Delete Selected
+        </button>
+        <button id="bulk-export" class="text-blue-600 bg-blue-50 hover:bg-blue-100 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-3 md:px-5 md:py-4 transition-colors flex items-center w-full sm:w-auto">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="bg-white rounded-lg shadow-md border border-gray-200">
+    <div class="p-4 border-b border-gray-200">
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <h3 class="text-base md:text-lg font-semibold text-gray-800">Your Products</h3>
+        <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+          <div class="flex items-center gap-2">
+            <button id="grid-view" class="p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+              </svg>
+            </button>
+            <button id="list-view" class="p-2 text-gray-400 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+              </svg>
+            </button>
+          </div>
+          <span class="text-xs md:text-sm text-gray-500">{{ products.count }} products found</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Container -->
+    <div id="products-container" class="p-4 md:p-6">
+      <div id="grid-layout" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
+        {% for product in products %}
+        <div class="product-card bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden" data-product-id="{{ product.id }}" data-category="{{ product.category.name }}" data-name="{{ product.name|lower }}" data-price="{{ product.price }}">
+          <!-- Product Checkbox for Bulk Actions -->
+          <div class="absolute top-2 left-2 z-10">
+            <input type="checkbox" class="product-checkbox w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" data-product-id="{{ product.id }}">
+          </div>
+          
+          <!-- Product Image -->
+          <div class="relative">
+            <div class="absolute top-2 right-2 z-10">
+              <div class="flex gap-1">
+                <button class="p-1 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white transition-colors" title="Quick View">
+                  <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="aspect-square bg-gray-100">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center">
+                  <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+              {% endif %}
+            </div>
+            
+            <!-- Status Badge -->
+            <div class="absolute bottom-2 left-2">
+              <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Active</span>
+            </div>
+          </div>
+          
+          <!-- Product Info -->
+          <div class="p-4">
+            <div class="mb-2">
+              <h3 class="text-sm font-semibold text-gray-900 line-clamp-2 mb-1">{{ product.name }}</h3>
+              <p class="text-xs text-gray-600 line-clamp-2">{{ product.description|truncatewords:10 }}</p>
+            </div>
+            
+            <!-- Price -->
+            <div class="mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-bold text-gray-900">GH₵ {{ product.price }}</span>
+                {% if product.canceled_price %}
+                  <span class="text-sm text-gray-500 line-through">GH₵ {{ product.canceled_price }}</span>
+                {% endif %}
+              </div>
+              <div class="flex items-center gap-1 mt-1">
+                <div class="flex">
+                  {% for i in "12345" %}
+                    <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                  {% endfor %}
+                </div>
+                <span class="text-xs text-gray-500">(4.5)</span>
+              </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <a href="{% url 'product-detail' product_id=product.id %}" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium py-2 px-3 rounded-lg transition-colors flex items-center justify-center">
+                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                View
+              </a>
+              <a href="{% url 'edit-product' product_id=product.id %}" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors flex items-center justify-center">
+                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                Edit
+              </a>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+          <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          <h3 class="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+          <p class="text-gray-500 mb-6">Get started by adding your first product</p>
+          <a href="{% url 'add-product' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Add Your First Product
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Search and Filter Functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('search-input');
+  const categoryFilter = document.getElementById('category-filter');
+  const sortFilter = document.getElementById('sort-filter');
+  const productCards = document.querySelectorAll('.product-card');
+  const productsContainer = document.getElementById('products-container');
+  const gridLayout = document.getElementById('grid-layout');
+  
+  function filterProducts() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const sortBy = sortFilter.value;
+    
+    let visibleProducts = Array.from(productCards).filter(card => {
+      const name = card.dataset.name;
+      const category = card.dataset.category;
+      
+      const matchesSearch = name.includes(searchTerm);
+      const matchesCategory = !selectedCategory || category === selectedCategory;
+      
+      return matchesSearch && matchesCategory;
+    });
+    
+    // Sort products
+    visibleProducts.sort((a, b) => {
+      switch(sortBy) {
+        case 'price-low':
+          return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+        case 'price-high':
+          return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+        case 'name':
+          return a.dataset.name.localeCompare(b.dataset.name);
+        case 'oldest':
+          return a.dataset.productId - b.dataset.productId;
+        case 'newest':
+        default:
+          return b.dataset.productId - a.dataset.productId;
+      }
+    });
+    
+    // Hide all products first
+    productCards.forEach(card => card.style.display = 'none');
+    
+    // Show filtered and sorted products
+    visibleProducts.forEach(card => card.style.display = 'block');
+    
+    // Update product count
+    const countElement = document.querySelector('.text-sm.text-gray-500');
+    if (countElement) {
+      countElement.textContent = `${visibleProducts.length} products found`;
+    }
+  }
+  
+  searchInput.addEventListener('input', filterProducts);
+  categoryFilter.addEventListener('change', filterProducts);
+  sortFilter.addEventListener('change', filterProducts);
+  
+  // Bulk Actions
+  const bulkActionsBtn = document.getElementById('bulk-actions-btn');
+  const bulkActionsPanel = document.getElementById('bulk-actions-panel');
+  const selectAllCheckbox = document.getElementById('select-all');
+  const productCheckboxes = document.querySelectorAll('.product-checkbox');
+  const selectedCount = document.getElementById('selected-count');
+  const bulkDeleteBtn = document.getElementById('bulk-delete');
+  const bulkExportBtn = document.getElementById('bulk-export');
+  
+  bulkActionsBtn.addEventListener('click', function() {
+    bulkActionsPanel.classList.toggle('hidden');
+  });
+  
+  selectAllCheckbox.addEventListener('change', function() {
+    productCheckboxes.forEach(checkbox => {
+      checkbox.checked = this.checked;
+    });
+    updateSelectedCount();
+  });
+  
+  productCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      updateSelectedCount();
+      updateSelectAllState();
+    });
+  });
+  
+  function updateSelectedCount() {
+    const checkedBoxes = document.querySelectorAll('.product-checkbox:checked');
+    selectedCount.textContent = `${checkedBoxes.length} items selected`;
+  }
+  
+  function updateSelectAllState() {
+    const checkedBoxes = document.querySelectorAll('.product-checkbox:checked');
+    const totalBoxes = productCheckboxes.length;
+    selectAllCheckbox.checked = checkedBoxes.length === totalBoxes;
+    selectAllCheckbox.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < totalBoxes;
+  }
+  
+  // View Toggle
+  const gridViewBtn = document.getElementById('grid-view');
+  const listViewBtn = document.getElementById('list-view');
+  
+  gridViewBtn.addEventListener('click', function() {
+    gridLayout.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+    gridViewBtn.className = 'p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors';
+    listViewBtn.className = 'p-2 text-gray-400 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors';
+  });
+  
+  listViewBtn.addEventListener('click', function() {
+    gridLayout.className = 'grid grid-cols-1 gap-4';
+    listViewBtn.className = 'p-2 text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors';
+    gridViewBtn.className = 'p-2 text-gray-400 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors';
+  });
+  
+  // Bulk Delete Confirmation
+  bulkDeleteBtn.addEventListener('click', function() {
+    const checkedBoxes = document.querySelectorAll('.product-checkbox:checked');
+    if (checkedBoxes.length === 0) {
+      alert('Please select products to delete');
+      return;
+    }
+    
+    if (confirm(`Are you sure you want to delete ${checkedBoxes.length} product(s)?`)) {
+      // Here you would typically send a request to delete the products
+      console.log('Deleting products:', Array.from(checkedBoxes).map(cb => cb.dataset.productId));
+      alert('Delete functionality would be implemented here');
+    }
+  });
+  
+  // Bulk Export
+  bulkExportBtn.addEventListener('click', function() {
+    const checkedBoxes = document.querySelectorAll('.product-checkbox:checked');
+    if (checkedBoxes.length === 0) {
+      alert('Please select products to export');
+      return;
+    }
+    
+    // Here you would typically generate and download an export file
+    console.log('Exporting products:', Array.from(checkedBoxes).map(cb => cb.dataset.productId));
+    alert('Export functionality would be implemented here');
+  });
+  
+  // Initialize
+  filterProducts();
+});
+</script>
+
+<style>
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-card {
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Custom scrollbar for better UX */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+</style>
+{% endblock content %}

@@ -1,0 +1,363 @@
+{% load static %}
+{% block footer %}
+<footer class="bg-[#2c3e50] text-gray-100 mt-16">
+    <div class="max-w-7xl mx-auto px-4 py-10">
+        <!-- Main Footer Content -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+            <!-- Brand Column -->
+            <div class="lg:col-span-2">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="{% static 'assets/big-esse-(1).png' %}" alt="HubKay Logo" class="w-10 h-10 rounded-full">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Hub<span class="text-amber-400">Kay</span></h2>
+                        <p class="text-sm text-gray-300">Your Trusted Marketplace</p>
+                    </div>
+                </div>
+                <p class="text-gray-300 mb-6 max-w-md">
+                    Discover amazing products from trusted sellers. Enjoy seamless shopping, secure payments, 
+                    and excellent customer service all in one place.
+                </p>
+                <!-- Social media icons commented out -->
+                <!-- <div class="flex gap-4">
+                    <a href="#" class="bg-[#34495e] hover:bg-[#3d566f] p-2 rounded-full transition">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M22.46 5.97c-.8.36-1.67.6-2.58.71a4.48 4.48 0 0 0 1.97-2.48 8.94 8.94 0 0 1-2.83 1.08 4.48 4.48 0 0 0-7.64 4.08A12.74 12.74 0 0 1 3.11 4.7a4.48 4.48 0 0 0 1.39 5.98c-.73-.02-1.42-.22-2.02-.56v.06a4.48 4.48 0 0 0 3.6 4.39c-.34.09-.7.14-1.07.14-.26 0-.51-.02-.76-.07a4.48 4.48 0 0 0 4.18 3.11A9 9 0 0 1 2 19.54a12.72 12.72 0 0 0 6.88 2.02c8.26 0 12.78-6.84 12.78-12.78 0-.19 0-.39-.01-.58a9.14 9.14 0 0 0 2.25-2.33z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="bg-[#34495e] hover:bg-[#3d566f] p-2 rounded-full transition">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M22.675 0h-21.35C.597 0 0 .597 0 1.326v21.348C0 23.403.597 24 1.326 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.797.143v3.24l-1.918.001c-1.504 0-1.797.715-1.797 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116C23.403 24 24 23.403 24 22.674V1.326C24 .597 23.403 0 22.675 0"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="bg-[#34495e] hover:bg-[#3d566f] p-2 rounded-full transition">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.332 3.608 1.308.975.976 1.246 2.243 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.332 2.633-1.308 3.608-.976.975-2.243 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.332-3.608-1.308-.975-.976-1.246-2.243-1.308-3.608C2.175 15.647 2.163 15.267 2.163 12s.012-3.584.07-4.85c.062-1.366.332-2.633 1.308-3.608C4.516 2.565 5.783 2.295 7.148 2.233 8.414 2.175 8.794 2.163 12 2.163zm0-2.163C8.741 0 8.332.013 7.052.072 5.771.131 4.659.363 3.678 1.344 2.697 2.325 2.465 3.437 2.406 4.718 2.347 6 .334 6.409.334 12c0 5.591.013 5.999.072 7.282.059 1.281.291 2.393 1.272 3.374.981.981 2.093 1.213 3.374 1.272C8.332 23.987 8.741 24 12 24s3.668-.013 4.948-.072c1.281-.059 2.393-.291 3.374-1.272.981-.981 1.213-2.093 1.272-3.374.059-1.283.072-1.691.072-7.282 0-5.591-.013-5.999-.072-7.282-.059-1.281-.291-2.393-1.272-3.374-.981-.981-2.093-1.213-3.374-1.272C15.668.013 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+                        </svg>
+                    </a>
+                </div> -->
+            </div>
+
+            <!-- Shopping Column -->
+            <div>
+                <h3 class="text-lg font-semibold mb-4 text-white border-b border-gray-600 pb-2">Shopping</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'all-product' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                            All Products
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'all-product' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                            Categories
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'manage-product' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                            Sellers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'cart_view' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            My Cart
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'order_history' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            Order History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Seller Column -->
+            <div>
+                <h3 class="text-lg font-semibold mb-4 text-white border-b border-gray-600 pb-2">For Sellers</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'become-seller' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            Become a Seller
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'vender-center' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                            </svg>
+                            Vendor Center
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'seller-orders' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Seller Orders
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'manage-product' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                            Manage Products
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Legal & Support Column -->
+            <div>
+                <h3 class="text-lg font-semibold mb-4 text-white border-b border-gray-600 pb-2">Legal & Support</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'about_us' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            About Us
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'privacy_policy' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            Privacy Policy
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'terms_of_service' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            Terms of Service
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'disclaimer' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Disclaimer
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'html_sitemap' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                            Sitemap
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'guides' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            Shopping Guides
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'faq' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            FAQ
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'blog_list' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                            </svg>
+                            Blog & Resources
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'contact_us' %}" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                            Contact Us
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:essetech3@gmail.com" class="text-gray-300 hover:text-amber-400 transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            Help Center
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sitemap & Legal Links -->
+        <div class="mt-10 pt-8 border-t border-gray-700">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Quick Sitemap -->
+                <div>
+                    <h4 class="font-semibold mb-3 text-gray-200">Site Navigation</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{% url 'home' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Home</a>
+                        <a href="{% url 'all-product' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Products</a>
+                        <a href="{% url 'manage-product' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Sellers</a>
+                        <a href="{% url 'become-seller' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Sell</a>
+                        <a href="{% url 'cart_view' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Cart</a>
+                        <a href="{% url 'reviews' %}" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-full text-sm transition">Reviews</a>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div>
+                    <h4 class="font-semibold mb-3 text-gray-200">Secure Payments</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <div class="px-3 py-1 bg-gray-800 rounded-full text-xs">
+                            💳 Credit Card
+                        </div>
+                        <div class="px-3 py-1 bg-gray-800 rounded-full text-xs">
+                            🏦 Bank Transfer
+                        </div>
+                        <div class="px-3 py-1 bg-gray-800 rounded-full text-xs">
+                            📱 Mobile Money
+                        </div>
+                        <div class="px-3 py-1 bg-gray-800 rounded-full text-xs">
+                            🔐 Paystack
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legal Documents -->
+                <div>
+                    <h4 class="font-semibold mb-3 text-gray-200">Legal Documents</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{% url 'about_us' %}" class="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 rounded-full text-xs transition">About Us</a>
+                        <a href="{% url 'privacy_policy' %}" class="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 rounded-full text-xs transition">Privacy Policy</a>
+                        <a href="{% url 'terms_of_service' %}" class="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 rounded-full text-xs transition">Terms of Service</a>
+                        <a href="{% url 'disclaimer' %}" class="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 rounded-full text-xs transition">Disclaimer</a>
+                        <a href="{% url 'contact_us' %}" class="px-3 py-1 bg-amber-900/30 hover:bg-amber-800/50 rounded-full text-xs transition">Contact Us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="mt-8 pt-6 border-t border-gray-700">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-sm text-gray-400">
+                    <p>&copy; 2024-<span id="current-year">2024</span> HubKay Marketplace. All rights reserved. | Trusted online marketplace for buyers and sellers in Ghana.</p>
+                </div>
+                
+                <div class="flex items-center gap-6 text-sm">
+                    <div class="flex items-center gap-2 text-gray-300">
+                        <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>100% Secure Payments</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-300">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>SSL Encrypted</span>
+                    </div>
+                </div>
+
+                <div class="text-sm text-gray-400">
+                    <a href="/sitemap.xml" class="hover:text-amber-400 transition mr-4">XML Sitemap</a>
+                    <a href="/robots.txt" class="hover:text-amber-400 transition">robots.txt</a>
+                </div>
+            </div>
+
+            <!-- Trust Seals -->
+            <div class="mt-6 flex justify-center gap-6">
+                <div class="text-center">
+                    <div class="w-10 h-10 mx-auto mb-1 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs text-gray-300">Verified</span>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-10 mx-auto mb-1 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs text-gray-300">Protected</span>
+                </div>
+                <div class="text-center">
+                    <div class="w-10 h-10 mx-auto mb-1 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs text-gray-300">Trusted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Set current year in footer
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+    
+    // Add smooth scrolling for anchor links
+    document.querySelectorAll('footer a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const href = this.getAttribute('href');
+            if (href !== '#') {
+                window.location.href = href;
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Add subtle animations */
+    footer a {
+        transition: all 0.3s ease;
+    }
+    
+    footer a:hover {
+        transform: translateY(-1px);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .grid-cols-5 {
+            grid-template-columns: 1fr;
+        }
+        
+        .flex-wrap {
+            justify-content: center;
+        }
+        
+        .text-sm {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

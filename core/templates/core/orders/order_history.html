@@ -1,0 +1,918 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %} 
+{% block title %}Order History - HubKay{% endblock  %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<style>
+    /* Order History Styles */
+    .history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        min-height: 80vh;
+    }
+    
+    .history-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .history-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .history-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .history-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+    }
+    
+    .stat-icon.total {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    
+    .stat-icon.pending {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .stat-icon.shipped {
+        background: #e9d5ff;
+        color: #7c3aed;
+    }
+    
+    .stat-icon.delivered {
+        background: #d1fae5;
+        color: #059669;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    /* Search and Filters */
+    .filters-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .filters-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .filters-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .filters-content {
+        padding: 1.5rem;
+    }
+    
+    .search-box {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+    
+    .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+    }
+    
+    .filter-btn.active {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+    
+    .filter-btn:hover:not(.active) {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+    
+    /* Order Cards */
+    .orders-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+    
+    .order-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .order-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .order-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .order-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .order-number {
+        background: #3b82f6;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+    
+    .order-date {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+    
+    .order-status {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .status-ordered {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .status-shipped {
+        background: #e9d5ff;
+        color: #7c3aed;
+    }
+    
+    .status-delivered {
+        background: #d1fae5;
+        color: #059669;
+    }
+    
+    .status-cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .order-content {
+        padding: 1.5rem;
+    }
+    
+    .order-items {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .order-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+    
+    .item-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+    }
+    
+    .item-seller {
+        color: #64748b;
+        font-size: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .item-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+    }
+    
+    .item-price {
+        font-weight: 600;
+        color: #059669;
+    }
+    
+    .item-quantity {
+        background: #e2e8f0;
+        color: #64748b;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+    
+    .order-summary {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .summary-row:last-child {
+        margin-bottom: 0;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: #1e293b;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 0.5rem;
+    }
+    
+    .summary-label {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+    
+    .summary-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+    
+    .order-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+    
+    .btn-secondary {
+        background: #f8fafc;
+        color: #475569;
+        padding: 0.75rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-secondary:hover {
+        background: #e2e8f0;
+        border-color: #cbd5e1;
+        color: #1e293b;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-text {
+        color: #94a3b8;
+        margin-bottom: 2rem;
+    }
+    
+    .empty-btn {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .empty-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .history-container {
+            padding: 1rem;
+        }
+        
+        .history-header {
+            padding: 1.5rem 1rem;
+        }
+        
+        .history-title {
+            font-size: 2rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .order-actions {
+            flex-direction: column;
+        }
+        
+        .btn-primary,
+        .btn-secondary {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    
+    /* Animations */
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    .stat-card,
+    .order-card {
+        animation: slideInUp 0.6s ease;
+    }
+    
+    .order-card:nth-child(2) { animation-delay: 0.1s; }
+    .order-card:nth-child(3) { animation-delay: 0.2s; }
+    .order-card:nth-child(4) { animation-delay: 0.3s; }
+    .order-card:nth-child(5) { animation-delay: 0.4s; }
+    
+    .toast {
+        animation: slideInRight 0.3s ease-out;
+    }
+    
+    .toast.removing {
+        animation: slideOutRight 0.3s ease-in;
+    }
+</style>
+
+<div class="history-container">
+    <!-- Header -->
+    <div class="history-header">
+        <div class="header-content">
+            <h1 class="history-title">Order History</h1>
+            <p class="history-subtitle">Track all your orders and their current status</p>
+            <div class="mt-4 flex justify-center space-x-4">
+                <a href="{% url 'payments:payment_history' %}" class="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg text-white hover:bg-white/30 transition-all duration-300">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                    </svg>
+                    View Payment History
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon total">📦</div>
+            <div class="stat-number">{{ orders.count }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div class="stat-number">{{ orders|dictsort:"status"|length }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon shipped">🚚</div>
+            <div class="stat-number">{{ orders|dictsort:"status"|length }}</div>
+            <div class="stat-label">Shipped</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon delivered">✅</div>
+            <div class="stat-number">{{ orders|dictsort:"status"|length }}</div>
+            <div class="stat-label">Delivered</div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="filters-section">
+        <div class="filters-header">
+            <h2 class="filters-title">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
+                </svg>
+                Search & Filter Orders
+            </h2>
+        </div>
+        <div class="filters-content">
+            <div class="search-box">
+                <svg class="search-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search orders by ID, product name, or seller..." id="searchInput">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Orders</button>
+                <button class="filter-btn" data-filter="ordered">Pending</button>
+                <button class="filter-btn" data-filter="shipped">Shipped</button>
+                <button class="filter-btn" data-filter="delivered">Delivered</button>
+                <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    {% if orders %}
+    <div class="orders-grid">
+        {% for order in orders %}
+        <div class="order-card" data-status="{{ order.status }}" data-order-id="{{ order.id }}">
+            <div class="order-header">
+                <div class="order-info">
+                    <div class="order-number">#{{ order.id }}</div>
+                    <div class="order-date">{{ order.order_date|date:"F j, Y" }}</div>
+                </div>
+                <div class="order-status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </div>
+            </div>
+            
+            <div class="order-content">
+                <!-- Order Items -->
+                <div class="order-items">
+                    {% for item in order.order_products.all %}
+                    <div class="order-item">
+                        <div class="item-image">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover rounded">
+                            {% else %}
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            {% endif %}
+                        </div>
+                        <div class="item-details">
+                            <div class="item-name">{{ item.product.name }}</div>
+                            {% if item.product.seller %}
+                            <div class="item-seller">{{ item.product.seller.store_name|default:item.product.seller.user.username }}</div>
+                            {% endif %}
+                            <div class="item-meta">
+                                <span class="item-price">GHS {{ item.price_at_purchase|intcomma }}</span>
+                                <span class="item-quantity">Qty: {{ item.quantity }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span class="summary-label">Items</span>
+                        <span class="summary-value">{{ order.order_products.count }} item{{ order.order_products.count|pluralize }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Delivery Fee</span>
+                        <span class="summary-value">
+                            {% if order.total_price >= 150 %}
+                                <span class="text-green-600">Free</span>
+                            {% else %}
+                                GHS 15.00
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Payment Method</span>
+                        <span class="summary-value">
+                            {% if order.payment_method %}
+                                {{ order.payment_method|title }}
+                            {% else %}
+                                Pay on Delivery
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Payment Status</span>
+                        <span class="summary-value">
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                                {% if order.payment_completed %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {% if order.payment_completed %}✅ Paid{% else %}⏳ Pending{% endif %}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Total</span>
+                        <span class="summary-value">GHS {{ order.total_price|intcomma }}</span>
+                    </div>
+                </div>
+                
+                <!-- Order Actions -->
+                <div class="order-actions">
+                    <a href="{% url 'order_detail' order.id %}" class="btn-primary">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        View Details
+                    </a>
+                    {% if order.status == 'delivered' %}
+                    <button class="btn-secondary" onclick="writeReview({{ order.id }})">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                        </svg>
+                        Write Review
+                    </button>
+                    {% endif %}
+                    {% if order.status == 'ordered' %}
+                    <button class="btn-secondary" onclick="trackOrder({{ order.id }})">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3l6-3"></path>
+                        </svg>
+                        Track Order
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h2 class="empty-title">No orders yet</h2>
+        <p class="empty-text">You haven't placed any orders yet. Start shopping to see your order history here.</p>
+        <a href="{% url 'home' %}" class="empty-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const orderCards = document.querySelectorAll('.order-card');
+        
+        orderCards.forEach(card => {
+            const orderId = card.getAttribute('data-order-id');
+            const orderText = card.textContent.toLowerCase();
+            
+            if (orderId.includes(searchTerm) || orderText.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+    
+    // Filter functionality
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter orders
+            const orderCards = document.querySelectorAll('.order-card');
+            orderCards.forEach(card => {
+                const status = card.getAttribute('data-status');
+                
+                if (filter === 'all' || status === filter) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Write review function
+    function writeReview(orderId) {
+        // Redirect to product page or review form
+        window.location.href = `/product/${orderId}/review/`;
+    }
+    
+    // Track order function
+    function trackOrder(orderId) {
+        // Show toast notification
+        showToast('Tracking feature coming soon!', 'info');
+    }
+    
+    // Toast notification system
+    function showToast(message, type = 'info') {
+        // Remove existing toasts
+        const existingToasts = document.querySelectorAll('.toast');
+        existingToasts.forEach(toast => toast.remove());
+        
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        // Set toast content based on type
+        let icon, bgColor, textColor, borderColor;
+        switch(type) {
+            case 'success':
+                icon = '✅';
+                bgColor = 'bg-green-50';
+                textColor = 'text-green-800';
+                borderColor = 'border-green-200';
+                break;
+            case 'error':
+                icon = '❌';
+                bgColor = 'bg-red-50';
+                textColor = 'text-red-800';
+                borderColor = 'border-red-200';
+                break;
+            case 'warning':
+                icon = '⚠️';
+                bgColor = 'bg-yellow-50';
+                textColor = 'text-yellow-800';
+                borderColor = 'border-yellow-200';
+                break;
+            default:
+                icon = 'ℹ️';
+                bgColor = 'bg-blue-50';
+                textColor = 'text-blue-800';
+                borderColor = 'border-blue-200';
+        }
+        
+        toast.innerHTML = `
+            <div class="toast-content ${bgColor} ${textColor} ${borderColor} border rounded-lg p-4 shadow-lg flex items-center justify-between max-w-sm">
+                <div class="flex items-center">
+                    <span class="text-lg mr-3">${icon}</span>
+                    <span class="font-medium">${message}</span>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-gray-400 hover:text-gray-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        `;
+        
+        // Add toast to container
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            // Create toast container if it doesn't exist
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'fixed top-4 right-4 z-50 space-y-2';
+            document.body.appendChild(container);
+        }
+        
+        document.getElementById('toast-container').appendChild(toast);
+        
+        // Auto-remove toast after 5 seconds
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 5000);
+        
+        // Add slide-in animation
+        toast.style.animation = 'slideInRight 0.3s ease-out';
+    }
+    
+    // Update statistics based on actual data
+    document.addEventListener('DOMContentLoaded', function() {
+        const orders = document.querySelectorAll('.order-card');
+        const statusCounts = {
+            ordered: 0,
+            shipped: 0,
+            delivered: 0,
+            cancelled: 0
+        };
+        
+        orders.forEach(order => {
+            const status = order.getAttribute('data-status');
+            if (statusCounts.hasOwnProperty(status)) {
+                statusCounts[status]++;
+            }
+        });
+        
+        // Update statistics display
+        const pendingElement = document.querySelector('.stat-card:nth-child(2) .stat-number');
+        const shippedElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
+        const deliveredElement = document.querySelector('.stat-card:nth-child(4) .stat-number');
+        
+        if (pendingElement) pendingElement.textContent = statusCounts.ordered;
+        if (shippedElement) shippedElement.textContent = statusCounts.shipped;
+        if (deliveredElement) deliveredElement.textContent = statusCounts.delivered;
+    });
+</script>
+
+{% include "core/partials/footer.html" %}
+{% endblock %}

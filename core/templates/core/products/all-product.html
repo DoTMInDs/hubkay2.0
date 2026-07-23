@@ -1,0 +1,483 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %} 
+{% block title %}
+    {% if current_category %}{{ current_category.name }} Products{% else %}All Products{% endif %} - HubKay
+{% endblock %}
+
+{% block meta_description %}
+    {% if search_query %}
+        Find {{ search_query }} products on HubKay. Browse thousands of quality items from trusted sellers across Ghana with secure payments and fast delivery.
+    {% elif current_category %}
+        Shop {{ current_category.name }} products on HubKay. Discover quality {{ current_category.name|lower }} from verified sellers with competitive prices and reliable service.
+    {% else %}
+        Discover amazing products on HubKay marketplace. Shop thousands of quality items from trusted sellers across Ghana. Secure payments, fast delivery, and excellent customer service guaranteed.
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<!-- Messages -->
+{% if messages %}
+    <div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999] px-2 sm:px-0" role="alert">
+        {% for message in messages %}
+        <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+            {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+            {% elif message.tags == 'error' %}bg-red-100 text-red-800
+            {% else %}bg-green-200 text-green-800{% endif %}" role="alert">
+            <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+                {% if message.tags == 'error' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+                </svg>
+                {% else %}
+                <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+                </svg>
+                {% endif %}
+                <span class="sr-only">Check icon</span>
+            </div>
+            <div class="ms-3 text-sm font-normal">{{ message }}</div>
+            <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+                <span class="sr-only">Close</span>
+                <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                </svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4">
+                {% if current_category %}
+                    {{ current_category.name }} Products
+                {% else %}
+                    Discover Amazing Products
+                {% endif %}
+            </h1>
+            <p class="text-lg text-blue-100 mb-6">
+                {% if search_query %}
+                    Search results for "{{ search_query }}"
+                {% elif current_category %}
+                    Explore our curated collection of {{ current_category.name }} products - quality items from verified sellers at competitive prices
+                {% else %}
+                    Browse through thousands of quality products from trusted sellers
+                {% endif %}
+            </p>
+            
+            <!-- Category Description -->
+            {% if current_category and current_category.description %}
+            <div class="bg-blue-500 bg-opacity-50 rounded-lg p-4 mb-6 max-w-3xl mx-auto text-left">
+                <p class="text-blue-50">{{ current_category.description }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Search Bar -->
+            <form method="GET" action="{% url 'all-product' %}" class="max-w-2xl mx-auto">
+                <div class="relative">
+                    <input type="text" name="search" value="{{ search_query }}" 
+                           placeholder="Search products, categories, or sellers..." 
+                           class="w-full px-6 py-4 text-gray-900 rounded-full focus:outline-none focus:ring-4 focus:ring-blue-300">
+                    <button type="submit" class="absolute right-2 top-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Filter Button for Mobile -->
+<button id="openFilterBtn" class="fixed bottom-20 right-4 z-50 sm:hidden bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg p-4 flex items-center justify-center transition">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-7 7V19a1 1 0 01-1 1h-2a1 1 0 01-1-1v-5.293l-7-7A1 1 0 013 6V4z" />
+    </svg>
+</button>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar Filters (collapsible on mobile) -->
+        <div id="sidebarFilter" class="lg:w-1/4 fixed inset-0 z-50 bg-white p-6 overflow-y-auto shadow-lg transform -translate-x-full transition-transform duration-300 lg:static lg:translate-x-0 lg:bg-transparent lg:shadow-none lg:p-0 lg:overflow-visible" style="max-width: 90vw;">
+            <div class="flex items-center justify-between mb-4 lg:hidden">
+                <h3 class="text-lg font-semibold text-gray-900">Filters</h3>
+                <button id="closeFilterBtn" class="text-gray-500 hover:text-red-500 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 lg:p-6 sticky top-4">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 hidden lg:block">Filters</h3>
+                
+                <!-- Categories -->
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-700 mb-3">Categories</h4>
+                    <div class="space-y-2">
+                        <a href="{% url 'all-product' %}" 
+                           class="block px-3 py-2 rounded-md text-sm {% if not current_category %}bg-blue-50 text-blue-700 border border-blue-200{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                            All Categories
+                        </a>
+                        {% for category in categories %}
+                        <a href="{% url 'all-product' category.id %}" 
+                           class="block px-3 py-2 rounded-md text-sm {% if current_category_id == category.id %}bg-blue-50 text-blue-700 border border-blue-200{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                            {{ category.name }}
+                            <span class="text-gray-400 text-xs">({{ category.product_count }})</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Price Range -->
+                {% if price_range.min_price and price_range.max_price %}
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-700 mb-3">Price Range</h4>
+                    <form method="GET" class="space-y-3">
+                        {% if current_category_id %}<input type="hidden" name="category" value="{{ current_category_id }}">{% endif %}
+                        {% if search_query %}<input type="hidden" name="search" value="{{ search_query }}">{% endif %}
+                        {% if sort_by %}<input type="hidden" name="sort" value="{{ sort_by }}">{% endif %}
+                        
+                        <div class="flex gap-2 w-full">
+                            <input type="number" name="min_price" value="{{ min_price }}" 
+                                   placeholder="Min" min="0" step="0.01"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-0">
+                            <input type="number" name="max_price" value="{{ max_price }}" 
+                                   placeholder="Max" min="0" step="0.01"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-0">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm hover:bg-blue-700 transition-colors">
+                            Apply Filter
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+                
+                <!-- Sort Options -->
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-700 mb-3">Sort By</h4>
+                    <form method="GET" class="space-y-2">
+                        {% if current_category_id %}<input type="hidden" name="category" value="{{ current_category_id }}">{% endif %}
+                        {% if search_query %}<input type="hidden" name="search" value="{{ search_query }}">{% endif %}
+                        {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                        {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                        
+                        <label class="flex items-center">
+                            <input type="radio" name="sort" value="newest" {% if sort_by == 'newest' %}checked{% endif %} 
+                                   onchange="this.form.submit()" class="mr-2">
+                            <span class="text-sm text-gray-600">Newest First</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="sort" value="price_low" {% if sort_by == 'price_low' %}checked{% endif %} 
+                                   onchange="this.form.submit()" class="mr-2">
+                            <span class="text-sm text-gray-600">Price: Low to High</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="sort" value="price_high" {% if sort_by == 'price_high' %}checked{% endif %} 
+                                   onchange="this.form.submit()" class="mr-2">
+                            <span class="text-sm text-gray-600">Price: High to Low</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="sort" value="popular" {% if sort_by == 'popular' %}checked{% endif %} 
+                                   onchange="this.form.submit()" class="mr-2">
+                            <span class="text-sm text-gray-600">Most Popular</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="sort" value="rating" {% if sort_by == 'rating' %}checked{% endif %} 
+                                   onchange="this.form.submit()" class="mr-2">
+                            <span class="text-sm text-gray-600">Highest Rated</span>
+                        </label>
+                    </form>
+                </div>
+                
+                <!-- Clear Filters -->
+                {% if search_query or current_category or min_price or max_price %}
+                <div class="pt-4 border-t border-gray-200">
+                    <a href="{% url 'all-product' %}" 
+                       class="block w-full text-center bg-gray-100 text-gray-700 py-2 px-4 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                        Clear All Filters
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="lg:w-3/4  lg:mt-0">
+            <!-- Results Header -->
+            <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900">
+                            {% if current_category %}
+                                {{ current_category.name }} Products
+                            {% elif search_query %}
+                                Search Results
+                            {% else %}
+                                All Products
+                            {% endif %}
+                        </h2>
+                        <p class="text-gray-600 text-sm mt-1">
+                            {{ total_products }} product{{ total_products|pluralize }} found
+                            {% if search_query %} for "{{ search_query }}"{% endif %}
+                        </p>
+                    </div>
+                    
+                    <!-- Mobile Sort Dropdown -->
+                    <div class="lg:hidden">
+                        <select onchange="window.location.href=this.value" class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="?sort=newest{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="?sort=price_low{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="?sort=price_high{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="?sort=popular{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                            <option value="?sort=rating{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            {% if products %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for product in products %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 group">
+                    <!-- Product Image -->
+                    <div class="relative aspect-square bg-gray-100">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-400">
+                            <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Badges -->
+                        <div class="absolute top-2 left-2 flex flex-col gap-1">
+                            {% if product.canceled_price and product.canceled_price > product.price %}
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                                {{ product.get_discount_percentage }}% OFF
+                            </span>
+                            {% endif %}
+                            <span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                                Pay on Delivery
+                            </span>
+                        </div>
+                        
+                        <!-- Wishlist Button -->
+                        <button class="absolute top-2 right-2 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 transition-colors">
+                            <svg class="w-4 h-4 text-gray-400 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="p-4">
+                        <!-- Category -->
+                        <div class="text-xs text-blue-600 font-medium mb-1">{{ product.category.name }}</div>
+                        
+                        <!-- Product Name -->
+                        <h3 class="font-semibold text-gray-900 text-sm mb-2 line-clamp-2">
+                            <a href="{% url 'product-detail' product.id %}" class="hover:text-blue-600 transition-colors">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+                        
+                        <!-- Description -->
+                        <p class="text-gray-600 text-xs mb-3 line-clamp-3">{{ product.description|truncatewords:25 }}</p>
+                        
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <span class="text-lg font-bold text-gray-900">GHS {{ product.price|intcomma }}</span>
+                            {% if product.canceled_price and product.canceled_price > product.price %}
+                            <span class="text-sm text-gray-500 line-through ml-2">GHS {{ product.canceled_price|intcomma }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Rating -->
+                        <div class="flex items-center mb-4">
+                            <div class="flex items-center">
+                                {% for i in "12345" %}
+                                <svg class="w-3 h-3 {% if forloop.counter <= 4 %}text-yellow-400{% else %}text-gray-300{% endif %}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                </svg>
+                                {% endfor %}
+                            </div>
+                            <span class="text-xs text-gray-500 ml-1">(4.0)</span>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2 justify-center items-center">
+                            <a href="{% url 'product-detail' product.id %}" 
+                               class="flex-1 bg-blue-600 flex justify-center items-center text-white text-sm font-medium py-2 px-4 rounded-md hover:bg-blue-700 transition-colors text-center">
+                                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M15.47 7.83C14.882 6.30882 13.861 4.99331 12.5334 4.04604C11.2058 3.09878 9.62977 2.56129 8.00003 2.5C6.37029 2.56129 4.79423 3.09878 3.46663 4.04604C2.13904 4.99331 1.11811 6.30882 0.530031 7.83C0.490315 7.93985 0.490315 8.06015 0.530031 8.17C1.11811 9.69118 2.13904 11.0067 3.46663 11.954C4.79423 12.9012 6.37029 13.4387 8.00003 13.5C9.62977 13.4387 11.2058 12.9012 12.5334 11.954C13.861 11.0067 14.882 9.69118 15.47 8.17C15.5097 8.06015 15.5097 7.93985 15.47 7.83ZM8.00003 12.5C5.35003 12.5 2.55003 10.535 1.53503 8C2.55003 5.465 5.35003 3.5 8.00003 3.5C10.65 3.5 13.45 5.465 14.465 8C13.45 10.535 10.65 12.5 8.00003 12.5Z" fill="currentColor"/>
+                                    <path d="M8 5C7.40666 5 6.82664 5.17595 6.33329 5.50559C5.83994 5.83524 5.45543 6.30377 5.22836 6.85195C5.0013 7.40013 4.94189 8.00333 5.05765 8.58527C5.1734 9.16721 5.45912 9.70176 5.87868 10.1213C6.29824 10.5409 6.83279 10.8266 7.41473 10.9424C7.99667 11.0581 8.59987 10.9987 9.14805 10.7716C9.69623 10.5446 10.1648 10.1601 10.4944 9.66671C10.8241 9.17336 11 8.59334 11 8C11 7.20435 10.6839 6.44129 10.1213 5.87868C9.55871 5.31607 8.79565 5 8 5ZM8 10C7.60444 10 7.21776 9.8827 6.88886 9.66294C6.55996 9.44318 6.30362 9.13082 6.15224 8.76537C6.00087 8.39991 5.96126 7.99778 6.03843 7.60982C6.1156 7.22186 6.30608 6.86549 6.58579 6.58579C6.86549 6.30608 7.22186 6.1156 7.60982 6.03843C7.99778 5.96126 8.39992 6.00087 8.76537 6.15224C9.13082 6.30362 9.44318 6.55996 9.66294 6.88886C9.8827 7.21776 10 7.60444 10 8C10 8.53043 9.78929 9.03914 9.41421 9.41421C9.03914 9.78929 8.53043 10 8 10Z" fill="currentColor"/>
+                                </svg>
+                                Details
+                            </a>
+                            <form action="{% url 'add_to_cart' product.id %}" method="POST" class="flex-1">
+                                {% csrf_token %}
+                                <button type="submit" 
+                                        class="w-full bg-green-600 flex justify-center items-center text-white text-sm font-medium py-2 px-4 rounded-md hover:bg-green-700 transition-colors">
+                                    <svg width="20" height="20" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22.708 14.425C25.5775 14.425 28 12.034 28 9.14351C28 6.25301 25.6085 3.86151 22.708 3.86151C19.8175 3.86151 17.426 6.25301 17.426 9.14351C17.426 12.0545 19.8175 14.425 22.708 14.425ZM8.453 20.913H20.587C20.992 20.913 21.3455 20.5805 21.3455 20.133C21.3455 19.6865 20.992 19.3535 20.587 19.3535H8.63C8.037 19.3535 7.673 18.9375 7.58 18.3035L7.4235 17.2115H20.6075C21.689 17.2115 22.3855 16.754 22.7805 15.86C21.8865 15.86 21.044 15.6835 20.2645 15.34C20.1085 15.548 19.911 15.6415 19.6195 15.6415L7.1845 15.652L6.301 9.62201H16.0325C15.981 9.14351 16.012 8.51951 16.0845 8.05201H6.072L5.885 6.73101C5.7705 5.93101 5.49 5.52501 4.4295 5.52501H0.7695C0.3535 5.52501 0 5.88901 0 6.30501C0 6.73101 0.3535 7.09501 0.7695 7.09501H4.2835L5.9475 18.5115C6.1655 19.988 6.9455 20.913 8.453 20.913ZM22.718 12.5745C22.3545 12.5745 22.032 12.3245 22.032 11.9405V9.77751H20.046C19.8781 9.77672 19.7173 9.70967 19.5986 9.59095C19.4798 9.47222 19.4128 9.31142 19.412 9.14351C19.412 8.80051 19.6925 8.50901 20.046 8.50901H22.032V6.35701C22.032 5.96201 22.3545 5.71201 22.7185 5.71201C23.082 5.71201 23.3935 5.96201 23.3935 6.35701V8.50901H25.38C25.7335 8.50901 26.025 8.80001 26.025 9.14351C26.025 9.48701 25.7335 9.77751 25.38 9.77751H23.394V11.9405C23.394 12.325 23.0815 12.5745 22.718 12.5745ZM9.275 25.9665C9.49679 25.9684 9.71675 25.9262 9.92203 25.8422C10.1273 25.7582 10.3138 25.6341 10.4706 25.4773C10.6274 25.3204 10.7514 25.1339 10.8354 24.9286C10.9193 24.7233 10.9615 24.5033 10.9595 24.2815C10.9604 24.06 10.9174 23.8406 10.833 23.6358C10.7486 23.4311 10.6245 23.245 10.4678 23.0885C10.3112 22.9319 10.1251 22.8079 9.92026 22.7237C9.71545 22.6394 9.49597 22.5965 9.2745 22.5975C9.05279 22.5956 8.83293 22.6379 8.62774 22.7219C8.42255 22.8059 8.23615 22.93 8.07939 23.0868C7.92264 23.2436 7.79868 23.43 7.71474 23.6352C7.6308 23.8404 7.58857 24.0603 7.5905 24.282C7.58789 24.5039 7.62967 24.7242 7.7134 24.9297C7.79713 25.1353 7.92111 25.322 8.07805 25.479C8.235 25.6359 8.42173 25.7599 8.62729 25.8436C8.83284 25.9273 9.05306 25.9691 9.275 25.9665ZM19.007 25.9665C19.2288 25.9684 19.4487 25.9261 19.6539 25.842C19.8591 25.758 20.0455 25.6339 20.2023 25.4771C20.359 25.3202 20.483 25.1337 20.5669 24.9285C20.6508 24.7232 20.693 24.5033 20.691 24.2815C20.6919 24.0601 20.6489 23.8408 20.5646 23.6361C20.4802 23.4314 20.3562 23.2454 20.1997 23.0888C20.0431 22.9323 19.8572 22.8083 19.6525 22.7239C19.4478 22.6396 19.2284 22.5967 19.007 22.5975C18.0605 22.5975 17.302 23.346 17.302 24.282C17.302 25.228 18.0605 25.9665 19.007 25.9665Z" fill="currentColor"/>
+                                    </svg>
+                                    Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center space-x-2">
+                    {% if products.has_previous %}
+                    <a href="?page={{ products.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" 
+                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Previous
+                    </a>
+                    {% endif %}
+                    
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <span class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-md">
+                            {{ num }}
+                        </span>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            {{ num }}
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if products.has_next %}
+                    <a href="?page={{ products.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category_id %}&category={{ current_category_id }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" 
+                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Next
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <!-- No Products Found -->
+            <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No products found</h3>
+                <p class="mt-1 text-sm text-gray-500">
+                    {% if search_query %}
+                        No products match your search for "{{ search_query }}". Try adjusting your search terms.
+                    {% else %}
+                        No products available in this category at the moment.
+                    {% endif %}
+                </p>
+                <div class="mt-6">
+                    <a href="{% url 'all-product' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        Browse All Products
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Featured Categories Section -->
+{% if featured_categories %}
+<div class="bg-gray-50 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-gray-900 text-center mb-8">Featured Categories</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {% for category in featured_categories %}
+            <a href="{% url 'all-product' category.id %}" class="group">
+                <div class="bg-white rounded-lg p-4 text-center hover:shadow-md transition-shadow">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-16 h-16 mx-auto mb-3 object-cover rounded-lg">
+                    {% else %}
+                    <div class="w-16 h-16 mx-auto mb-3 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    <h3 class="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{{ category.name }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .sticky {
+        position: sticky;
+        top: 1rem;
+    }
+    
+    @media (max-width: 1024px) {
+        .sticky {
+            position: static;
+        }
+    }
+</style>
+
+<script>
+// Close message
+document.addEventListener('click', function(event) {
+    if (event.target.classList.contains('close-message')) {
+        event.target.parentElement.remove();
+        sessionStorage.removeItem('messages');
+    }
+});
+
+// Auto-hide messages after 5 seconds
+setTimeout(function() {
+    const messages = document.querySelectorAll('[role="alert"]');
+    messages.forEach(function(message) {
+        message.style.opacity = '0';
+        setTimeout(function() {
+            message.remove();
+        }, 300);
+    });
+}, 5000);
+
+  // Mobile filter sidebar toggle
+  const openFilterBtn = document.getElementById('openFilterBtn');
+  const closeFilterBtn = document.getElementById('closeFilterBtn');
+  const sidebarFilter = document.getElementById('sidebarFilter');
+  if (openFilterBtn && closeFilterBtn && sidebarFilter) {
+    openFilterBtn.addEventListener('click', () => {
+      sidebarFilter.classList.remove('-translate-x-full');
+    });
+    closeFilterBtn.addEventListener('click', () => {
+      sidebarFilter.classList.add('-translate-x-full');
+    });
+  }
+</script>
+
+{% include "core/partials/footer.html" %}
+{% endblock content %}

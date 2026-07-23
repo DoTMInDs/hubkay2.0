@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Account Approved - {{ site_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+        .status-badge {
+            display: inline-block;
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .highlight {
+            background-color: #f0fdf4;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #10b981;
+        }
+        .button {
+            display: inline-block;
+            background-color: #10b981;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .next-steps {
+            background-color: #f9fafb;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">{{ site_name }}</div>
+            <h1>🎉 Congratulations! Your Seller Account is Approved!</h1>
+            <div class="status-badge">VERIFIED SELLER</div>
+        </div>
+        
+        <div class="content">
+            <p>Hi {{ user.first_name|default:user.username }},</p>
+            
+            <p>Great news! Your seller application for <strong>{{ seller.store_name }}</strong> has been approved! You're now officially a verified seller on {{ site_name }}.</p>
+            
+            <div class="highlight">
+                <strong>What's Next?</strong><br>
+                You can now start selling on our platform! Here's what you can do:
+            </div>
+            
+            <div class="next-steps">
+                <h3>🚀 Get Started:</h3>
+                <ol>
+                    <li><strong>Access Your Seller Dashboard</strong> - Manage your store and products</li>
+                    <li><strong>Add Your First Product</strong> - Start building your catalog</li>
+                    <li><strong>Set Up Payment Methods</strong> - Configure your preferred payment options</li>
+                    <li><strong>Manage Orders</strong> - Handle customer orders and shipping</li>
+                    <li><strong>Track Performance</strong> - Monitor your sales and analytics</li>
+                </ol>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{{ request.scheme }}://{{ request.get_host }}{% url 'vender-center' %}" class="button">
+                    Access Seller Dashboard
+                </a>
+            </div>
+            
+            <p><strong>Important Information:</strong></p>
+            <ul>
+                <li>Your seller dashboard is now accessible from your account menu</li>
+                <li>You can start adding products immediately</li>
+                <li>All orders will be processed through our secure payment system</li>
+                <li>You'll receive notifications for new orders and customer inquiries</li>
+                <li>Our support team is available to help you get started</li>
+            </ul>
+            
+            <p>Welcome to the {{ site_name }} seller community! We're excited to see your business grow with us.</p>
+        </div>
+        
+        <div class="footer">
+            <p>If you have any questions about getting started, please contact our seller support team.</p>
+            <p>Thank you for choosing {{ site_name }}!</p>
+            <p><small>This email was sent to {{ user.email }}. If you have any concerns, please contact our support team.</small></p>
+        </div>
+    </div>
+</body>
+</html> 

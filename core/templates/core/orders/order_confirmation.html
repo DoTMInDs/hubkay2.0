@@ -1,0 +1,717 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %} 
+{% block title %}Order Confirmation - HubKay{% endblock  %}
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<style>
+    /* Order Confirmation Styles */
+    .confirmation-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        min-height: 80vh;
+    }
+    
+    .success-hero {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .success-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+    
+    .success-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        backdrop-filter: blur(10px);
+    }
+    
+    .success-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .success-subtitle {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+    }
+    
+    .order-number {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+        display: inline-block;
+    }
+    
+    /* Order Details Grid */
+    .order-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 1024px) {
+        .order-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Order Summary Card */
+    .order-summary {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .summary-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .summary-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .order-items {
+        padding: 1.5rem;
+    }
+    
+    .order-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+    
+    .item-seller {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .item-price {
+        font-weight: 600;
+        color: #059669;
+    }
+    
+    .item-quantity {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    /* Order Info Card */
+    .order-info {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .info-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .info-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-content {
+        padding: 1.5rem;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: #1e293b;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .info-label {
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+    
+    .info-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+    
+    /* Delivery Tracking */
+    .delivery-tracking {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .tracking-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .tracking-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .tracking-content {
+        padding: 1.5rem;
+    }
+    
+    .tracking-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .tracking-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .step-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    
+    .step-icon.completed {
+        background: #10b981;
+        color: white;
+    }
+    
+    .step-icon.current {
+        background: #3b82f6;
+        color: white;
+    }
+    
+    .step-icon.pending {
+        background: #e2e8f0;
+        color: #64748b;
+    }
+    
+    .step-content {
+        flex: 1;
+    }
+    
+    .step-title {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+    
+    .step-description {
+        color: #64748b;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    
+    .step-time {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+    
+    /* Next Steps */
+    .next-steps {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .steps-header {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .steps-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .steps-content {
+        padding: 1.5rem;
+    }
+    
+    .step-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .step-card:last-child {
+        margin-bottom: 0;
+    }
+    
+    .step-card h4 {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .step-card p {
+        color: #64748b;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+    
+    .btn-secondary {
+        background: #f8fafc;
+        color: #475569;
+        padding: 1rem 2rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        background: #e2e8f0;
+        border-color: #cbd5e1;
+        color: #1e293b;
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .confirmation-container {
+            padding: 1rem;
+        }
+        
+        .success-hero {
+            padding: 2rem 1rem;
+        }
+        
+        .success-title {
+            font-size: 2rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-primary,
+        .btn-secondary,
+        .btn-success {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    
+    /* Animations */
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .order-summary,
+    .order-info,
+    .delivery-tracking,
+    .next-steps {
+        animation: slideInUp 0.6s ease;
+    }
+    
+    .order-info {
+        animation-delay: 0.1s;
+    }
+    
+    .delivery-tracking {
+        animation-delay: 0.2s;
+    }
+    
+    .next-steps {
+        animation-delay: 0.3s;
+    }
+</style>
+
+<div class="confirmation-container">
+    <!-- Success Hero Section -->
+    <div class="success-hero">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h1 class="success-title">Order Confirmed!</h1>
+            <p class="success-subtitle">Thank you for your purchase. Your order has been successfully placed.</p>
+            <div class="order-number">
+                Order #{{ order.id }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Grid -->
+    <div class="order-grid">
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <div class="summary-header">
+                <h2 class="summary-title">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Order Summary
+                </h2>
+            </div>
+            <div class="order-items">
+                {% for item in order.order_products.all %}
+                <div class="order-item">
+                    <div class="item-image">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover rounded">
+                        {% else %}
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        {% if item.product.seller %}
+                        <div class="item-seller">Sold by {{ item.product.seller.store_name|default:item.product.seller.user.username }}</div>
+                        {% endif %}
+                        <div class="flex items-center justify-between">
+                            <div class="item-price">GHS {{ item.price_at_purchase|intcomma }}</div>
+                            <div class="item-quantity">Qty: {{ item.quantity }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Information -->
+        <div class="order-info">
+            <div class="info-header">
+                <h2 class="info-title">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Order Details
+                </h2>
+            </div>
+            <div class="info-content">
+                <div class="info-row">
+                    <span class="info-label">Order Date</span>
+                    <span class="info-value">{{ order.order_date|date:"F j, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Order Time</span>
+                    <span class="info-value">{{ order.order_date|date:"g:i A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Method</span>
+                    <span class="info-value">
+                        {% if order.payment_method %}
+                            {{ order.payment_method|title }}
+                        {% else %}
+                            Pay on Delivery
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Status</span>
+                    <span class="info-value">
+                        {% if order.payment_completed %}
+                            <span class="text-green-600">✓ Paid</span>
+                        {% else %}
+                            <span class="text-yellow-600">Pending</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Delivery Fee</span>
+                    <span class="info-value">
+                        {% if order.total_price >= 150 %}
+                            <span class="text-green-600">Free</span>
+                        {% else %}
+                            GHS 15.00
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Amount</span>
+                    <span class="info-value">GHS {{ order.total_price|intcomma }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Tracking -->
+    <div class="delivery-tracking">
+        <div class="tracking-header">
+            <h2 class="tracking-title">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3l6-3"></path>
+                </svg>
+                Delivery Tracking
+            </h2>
+        </div>
+        <div class="tracking-content">
+            <div class="tracking-steps">
+                <div class="tracking-step">
+                    <div class="step-icon completed">✓</div>
+                    <div class="step-content">
+                        <div class="step-title">Order Placed</div>
+                        <div class="step-description">Your order has been successfully placed and confirmed.</div>
+                        <div class="step-time">{{ order.order_date|date:"F j, Y at g:i A" }}</div>
+                    </div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-icon current">📦</div>
+                    <div class="step-content">
+                        <div class="step-title">Processing</div>
+                        <div class="step-description">We're preparing your order for shipment. This usually takes 1-2 business days.</div>
+                        <div class="step-time">Expected: {{ order.order_date|date:"F j, Y" }}</div>
+                    </div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-icon pending">🚚</div>
+                    <div class="step-content">
+                        <div class="step-title">Shipped</div>
+                        <div class="step-description">Your order will be shipped and you'll receive tracking information.</div>
+                        <div class="step-time">Expected: 2-3 business days</div>
+                    </div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-icon pending">🏠</div>
+                    <div class="step-content">
+                        <div class="step-title">Delivered</div>
+                        <div class="step-description">Your order will be delivered to your specified address.</div>
+                        <div class="step-time">Expected: 3-5 business days</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="next-steps">
+        <div class="steps-header">
+            <h2 class="steps-title">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+                What's Next?
+            </h2>
+        </div>
+        <div class="steps-content">
+            <div class="step-card">
+                <h4>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5z"></path>
+                    </svg>
+                    Order Confirmation Email
+                </h4>
+                <p>You'll receive a confirmation email shortly with all the details of your order.</p>
+            </div>
+            <div class="step-card">
+                <h4>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Processing Time
+                </h4>
+                <p>Your order will be processed within 1-2 business days. You'll receive updates via email.</p>
+            </div>
+            <div class="step-card">
+                <h4>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15l1-4m4 4l1-4m-5 4v2a2 2 0 002 2h6a2 2 0 002-2v-2"></path>
+                    </svg>
+                    Delivery
+                </h4>
+                <p>Once shipped, you'll receive tracking information. Delivery typically takes 3-5 business days.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'order_detail' order.id %}" class="btn-primary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            View Order Details
+        </a>
+        <a href="{% url 'order_history' %}" class="btn-secondary">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            Order History
+        </a>
+        <a href="{% url 'home' %}" class="btn-success">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            Continue Shopping
+        </a>
+    </div>
+</div>
+
+{% include "core/partials/footer.html" %}
+{% endblock %}

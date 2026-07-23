@@ -1,0 +1,316 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load tailwind_filters %}
+{% block title %}Seller profile{% endblock  %}
+{% block content %}
+    {% include "partials/nav.html" %}
+    {% if messages %}
+       <div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999]" role="alert">
+           {% for message in messages %}
+           <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+               {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+               {% elif message.tags == 'error' %}bg-red-100 text-red-800
+               {% else %}bg-blue-100 text-blue-800{% endif %}" role="alert">
+               <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+                   {% if message.tags == 'error' %}
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                       <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 
+                       16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 
+                       13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 
+                       5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+                   </svg>
+                   {% else %}
+                   <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                       <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+                   </svg>
+                   {% endif %}
+                   <span class="sr-only">Check icon</span>
+               </div>
+               <div class="ms-3 text-sm font-normal">{{ message }}</div>
+               <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+                   <span class="sr-only">Close</span>
+                   <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                   </svg>
+               </button>
+           </div>
+           {% endfor %}
+       </div>
+    {% endif %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-[1rem] md:mb-0 mb-[4rem]">
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <!-- Header -->
+    <div class="px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-slate-50 to-gray-50">
+      <h1 class="text-2xl font-bold text-slate-800">Seller Profile</h1>
+    </div>
+    
+    <!-- Profile Section -->
+    <div class="p-6 md:p-8">
+      <div class="flex flex-col md:flex-row gap-6 md:gap-8 items-start md:items-center mb-8">
+        <!-- Avatar -->
+        <div class="relative group">
+          <div class="w-32 h-32 rounded-full border-4 border-white shadow-md overflow-hidden">
+            {% if seller_profile.logo %}
+              <img src="{{ seller_profile.logo.url }}" alt="Profile" class="w-full h-full object-cover">
+            {% else %}
+              <img src="{% static 'assets/default.png' %}" alt="Profile" class="w-full h-full object-cover">
+            {% endif %}
+          </div>
+          {% if seller_profile.user == user %}
+            <button type="button" data-modal-target="seller-profile-modal" data-modal-toggle="seller-profile-modal"
+              class="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-md hover:bg-slate-100 transition-colors group-hover:opacity-100 opacity-0">
+              <i class="fas fa-camera text-slate-600"></i>
+            </button>
+          {% endif %}
+        </div>
+        
+        <!-- User Info -->
+        <div class="flex-1">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-800">{{ user.username }}</h2>
+              <p class="text-slate-500">{{ user.email }}</p>
+            </div>
+            {% if seller_profile.user == user %}
+              <button type="button" data-modal-target="seller-profile-modal" data-modal-toggle="seller-profile-modal"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors text-slate-700">
+                <i class="far fa-edit"></i>
+                Edit Profile
+              </button>
+            {% endif %}
+          </div>
+          
+          <!-- Stats -->
+          <div class="mt-4 flex flex-wrap gap-4">
+            <div class="bg-slate-50 px-4 py-2 rounded-lg">
+              <p class="text-sm text-slate-500">Business Since</p>
+              <p class="font-medium text-slate-800">2023</p>
+            </div>
+            <!-- Add more stats here if available -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Details Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-50 p-4 rounded-lg">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">Business Name</h3>
+          <p class="text-slate-800">{{ seller_profile.store_name }}</p>
+        </div>
+        
+        <div class="bg-slate-50 p-4 rounded-lg">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">Business Phone</h3>
+          <p class="text-slate-800">{{ seller_profile.business_phone }}</p>
+        </div>
+        
+        <div class="bg-slate-50 p-4 rounded-lg md:col-span-2">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">Business Address</h3>
+          <p class="text-slate-800">{{ seller_profile.business_address }}</p>
+        </div>
+        
+        <div class="bg-slate-50 p-4 rounded-lg">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">Location</h3>
+          <p class="text-slate-800">{{ seller_profile.location }} - {{ seller_profile.get_region_display }}</p>
+        </div>
+        
+        <div class="bg-slate-50 p-4 rounded-lg">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">Payment Method</h3>
+          <p class="text-slate-800">{{ seller_profile.get_payment_method_display }}</p>
+        </div>
+        
+        <div class="bg-slate-50 p-4 rounded-lg md:col-span-2">
+          <h3 class="text-sm font-medium text-slate-500 mb-1">About</h3>
+          <p class="text-slate-800">{{ seller_profile.bio }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Seller Profile Modal -->
+<div id="seller-profile-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto z-[9999] overflow-x-hidden fixed top-0 right-0 left-0  justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full bg-gray-500 bg-opacity-50">
+    <div class="relative p-4 w-full max-w-2xl max-h-full ">
+        <!-- Modal content -->
+        <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
+            <!-- Modal header -->
+            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                        Edit Seller Profile
+                    </h3>
+                </div>
+                <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="seller-profile-modal">
+                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                    </svg>
+                    <span class="sr-only">Close modal</span>
+                </button>
+            </div>
+            
+            <!-- Modal body -->
+            <div class="p-4 md:p-5 space-y-4 overflow-y-auto max-h-[70vh]">
+                <div class="flex flex-col items-center gap-4 mb-6">
+                    <!-- Profile Image Upload -->
+                    <div class="relative">
+                        <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg overflow-hidden">
+                            {% if seller_profile.logo %}
+                                <img id="profile-image-preview" src="{{ seller_profile.logo.url }}" alt="Profile" class="w-full h-full object-cover">
+                            {% else %}
+                                <img id="profile-image-preview" src="{% static 'assets/default.png' %}" alt="Profile" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        <label for="id_logo" class="absolute bottom-0 right-0 bg-gray-100 hover:bg-gray-200 rounded-full p-2 shadow-md cursor-pointer transition-colors">
+                            <svg class="w-5 h-5 text-gray-800" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 18">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 12.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 3h-2l-.447-.894A2 2 0 0 0 12.764 1H7.236a2 2 0 0 0-1.789 1.106L5 3H3a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a2 2 0 0 0-2-2Z"/>
+                            </svg>
+                            <input type="file" id="id_logo" name="logo" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <form id="profile-form" action="{% url 'seller-profile' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Store Name -->
+                    <div class="mb-4">
+                        <label for="id_store_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 21">
+                                    <path d="M15 12a1 1 0 0 0 .962-.726l2-7A1 1 0 0 0 17 3H3.77L3.175.745A1 1 0 0 0 2.208 0H1a1 1 0 0 0 0 2h.438l.6 2.255v.019l2 7 .746 2.986A3 3 0 1 0 9 17a2.966 2.966 0 0 0-.184-1h2.368c-.118.32-.18.659-.184 1a3 3 0 1 0 3-3H6.78l-.5-2H15Z"/>
+                                </svg>
+                                Business Name
+                            </div>
+                        </label>
+                        <input type="text" id="id_store_name" name="store_name" value="{{ seller_profile.store_name }}" 
+                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+
+                    <!-- Business Phone -->
+                    <div class="mb-4">
+                        <label for="id_business_phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 19 18">
+                                    <path d="M18 13.446a3.02 3.02 0 0 0-.946-1.985l-1.4-1.4a3.054 3.054 0 0 0-4.218 0l-.7.7a.983.983 0 0 1-1.39 0l-2.1-2.1a.983.983 0 0 1 0-1.389l.7-.7a2.98 2.98 0 0 0 0-4.217l-1.4-1.4a2.824 2.824 0 0 0-4.218 0c-3.619 3.619-3 8.229 1.752 12.979C6.785 16.639 9.45 18 11.912 18a7.175 7.175 0 0 0 5.139-2.325A2.9 2.9 0 0 0 18 13.446Z"/>
+                                </svg>
+                                Business Phone
+                            </div>
+                        </label>
+                        <input type="text" id="id_business_phone" name="business_phone" value="{{ seller_profile.business_phone }}" 
+                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                    </div>
+
+                    <!-- Business Address -->
+                    <div class="mb-4">
+                        <label for="id_business_address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 20">
+                                    <path d="M8 0a7.992 7.992 0 0 0-6.583 12.535 1 1 0 0 0 .12.183l.12.146c.112.145.227.285.326.4l5.245 6.374a1 1 0 0 0 1.545-.003l5.092-6.205c.206-.222.4-.455.578-.7l.127-.155a.934.934 0 0 0 .122-.192A8.001 8.001 0 0 0 8 0Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/>
+                                </svg>
+                                Business Address
+                            </div>
+                        </label>
+                        <textarea id="id_business_address" name="business_address" rows="3"
+                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">{{ seller_profile.business_address }}</textarea>
+                    </div>
+
+                    <!-- Location and Region -->
+                    <div class="grid gap-4 mb-4 md:grid-cols-2">
+                        <div>
+                            <label for="id_location" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 20">
+                                        <path d="M14 7h-1.5V4.5a4.5 4.5 0 1 0-9 0V7H2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Zm-5 8a1 1 0 1 1-2 0v-3a1 1 0 1 1 2 0v3Zm1.5-8h-5V4.5a2.5 2.5 0 1 1 5 0V7Z"/>
+                                    </svg>
+                                    Location
+                                </div>
+                            </label>
+                            <input type="text" id="id_location" name="location" value="{{ seller_profile.location }}" 
+                                   class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="id_region" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 18 21">
+                                        <path d="M12 2a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V3a1 1 0 0 0-1-1Zm0 5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V8a1 1 0 0 0-1-1Zm0 5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1ZM7 2a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V3a1 1 0 0 0-1-1Zm0 5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V8a1 1 0 0 0-1-1Zm0 5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1ZM2 7a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2H3a1 1 0 0 1-1-1Zm5 0a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2H8a1 1 0 0 1-1-1Zm5 0a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2h-1a1 1 0 0 1-1-1Z"/>
+                                    </svg>
+                                    Region
+                                </div>
+                            </label>
+                            <select id="id_region" name="region" 
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                {% for value, display in form.region.field.choices %}
+                                    <option value="{{ value }}" {% if value == seller_profile.region %}selected{% endif %}>{{ display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method and Bio -->
+                    <div class="grid gap-4 mb-4 md:grid-cols-2">
+                        <div>
+                            <label for="id_payment_method" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                                <div class="flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M6 14h2m3 0h5M3 7v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z"/>
+                                    </svg>
+                                    Payment Method
+                                </div>
+                            </label>
+                            <select id="id_payment_method" name="payment_method" 
+                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+                                {% for value, display in form.payment_method.field.choices %}
+                                    <option value="{{ value }}" {% if value == seller_profile.payment_method %}selected{% endif %}>{{ display }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bio -->
+                    <div class="mb-4">
+                        <label for="id_bio" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 16">
+                                    <path d="M18 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2ZM5 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm0-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm3 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm0-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm3 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm0-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+                                </svg>
+                                Business Bio
+                            </div>
+                        </label>
+                        <textarea id="id_bio" name="bio" rows="4"
+                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">{{ seller_profile.bio }}</textarea>
+                    </div>
+
+                    <!-- Modal footer -->
+                    <div class="flex items-center gap-[10px] justify-end p-4 md:p-5 border-t border-gray-200 rounded-b dark:border-gray-600">
+                        <button data-modal-hide="seller-profile-modal" type="button" class="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+                            Cancel
+                        </button>
+                        <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Image preview functionality
+    document.getElementById('id_logo').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('profile-image-preview').src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+  {% comment %} {% include "core/partials/footer.html" %} {% endcomment %}
+  
+{% endblock  %}

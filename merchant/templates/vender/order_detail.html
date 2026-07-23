@@ -1,0 +1,276 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load tailwind_filters %}
+{% load merchant_filters %}
+{% load humanize %}
+
+{% block title %}Order #{{ order.id }} - Seller Dashboard{% endblock %}
+
+{% block content %}
+    {% include "partials/nav.html" %}
+    {% if messages %}
+       <div class="flex justify-center fixed top-0 left-0 right-0 w-full z-[9999]" role="alert">
+           {% for message in messages %}
+           <div id="toast-success" class="flex items-center w-full max-w-lg p-4 mb-4 rounded-lg shadow-lg
+               {% if 'unavailable' in message|lower %}bg-yellow-100 text-yellow-800
+               {% elif message.tags == 'error' %}bg-red-100 text-red-800
+               {% else %}bg-blue-100 text-blue-800{% endif %}" role="alert">
+               <div class="inline-flex items-center justify-center shrink-0 w-8 h-8 {% if message.tags == 'error' %}text-red-700{% else %} text-green-500 {% endif %} bg-green-100 rounded-lg ">
+                   {% if message.tags == 'error' %}
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                       <path d="M12 17C12.2833 17 12.521 16.904 12.713 16.712C12.905 16.52 13.0007 16.2827 13 16C12.9993 15.7173 12.9033 15.48 12.712 15.288C12.5207 15.096 12.2833 15 12 15C11.7167 15 11.4793 15.096 11.288 15.288C11.0967 15.48 11.0007 15.7173 11 16C10.9993 
+                       16.2827 11.0953 16.5203 11.288 16.713C11.4807 16.9057 11.718 17.0013 12 17ZM11 13H13V7H11V13ZM12 22C10.6167 22 9.31667 21.7373 8.1 21.212C6.88334 20.6867 5.825 19.9743 4.925 19.075C4.025 18.1757 3.31267 17.1173 2.788 15.9C2.26333 14.6827 2.00067 
+                       13.3827 2 12C1.99933 10.6173 2.262 9.31733 2.788 8.1C3.314 6.88267 4.02633 5.82433 4.925 4.925C5.82367 4.02567 6.882 3.31333 8.1 2.788C9.318 2.26267 10.618 2 12 2C13.382 2 14.682 2.26267 15.9 2.788C17.118 3.31333 18.1763 4.02567 19.075 4.925C19.9737 
+                       5.82433 20.6863 6.88267 21.213 8.1C21.7397 9.31733 22.002 10.6173 22 12C21.998 13.3827 21.7353 14.6827 21.212 15.9C20.6887 17.1173 19.9763 18.1757 19.075 19.075C18.1737 19.9743 17.1153 20.687 15.9 21.213C14.6847 21.739 13.3847 22.0013 12 22Z" fill="currentColor"/>
+                   </svg>
+                   {% else %}
+                   <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                       <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+                   </svg>
+                   {% endif %}
+                   <span class="sr-only">Check icon</span>
+               </div>
+               <div class="ms-3 text-sm font-normal">{{ message }}</div>
+               <button type="button" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 " data-dismiss-target="#toast-success" aria-label="Close">
+                   <span class="sr-only">Close</span>
+                   <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                   </svg>
+               </button>
+           </div>
+           {% endfor %}
+       </div>
+    {% endif %}
+<!-- Mobile-First Container -->
+<div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 mt-2 md:mb-0 mb-24">
+    <!-- Header -->
+    <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl sm:text-3xl font-bold text-gray-900">Order #{{ order.id }}</h1>
+            <p class="mt-1 text-gray-600 text-sm sm:text-base">Order details and customer information</p>
+        </div>
+        <a href="{% url 'seller-orders' %}"
+           class="fixed sm:static left-2 top-2 z-30 sm:relative inline-flex items-center justify-center w-12 h-12 sm:w-auto sm:h-auto rounded-full sm:rounded-md bg-white border border-gray-300 shadow text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+            <svg class="w-6 h-6 sm:w-4 sm:h-4 mr-0 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            <span class="hidden sm:inline">Back to Orders</span>
+        </a>
+    </div>
+
+    <!-- Order Status -->
+    <div class="bg-white rounded-lg shadow mb-4">
+        <div class="px-4 py-3 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="text-base font-medium text-gray-900">Order Status</h3>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium
+                    {% if order.status == 'ordered' %}bg-yellow-100 text-yellow-800
+                    {% elif order.status == 'shipped' %}bg-purple-100 text-purple-800
+                    {% elif order.status == 'delivered' %}bg-green-100 text-green-800
+                    {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+                <span class="text-xs text-gray-500">
+                    Ordered on {{ order.order_date|date:"F d, Y at g:i A" }}
+                </span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                {% if order.status == 'ordered' %}
+                <button type="button"
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 border border-transparent text-xs sm:text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                        data-modal-target="confirm-shipped-modal"
+                        data-modal-toggle="confirm-shipped-modal">
+                    Mark as Shipped
+                </button>
+                {% elif order.status == 'shipped' %}
+                <button type="button"
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 border border-transparent text-xs sm:text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        data-modal-target="confirm-delivered-modal"
+                        data-modal-toggle="confirm-delivered-modal">
+                    Mark as Delivered
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Information -->
+    <div class="bg-white rounded-lg shadow mb-4">
+        <div class="px-4 py-3 border-b border-gray-200">
+            <h3 class="text-base font-medium text-gray-900">Customer Information</h3>
+        </div>
+        <div class="px-4 py-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <h4 class="text-xs font-medium text-gray-600">Customer Details</h4>
+                    <p class="mt-1 text-sm text-gray-900">{{ order.buyer.username }}</p>
+                    <p class="text-xs text-gray-500">{{ order.buyer.email }}</p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-medium text-gray-600">Shipping Address</h4>
+                    <p class="mt-1 text-sm text-gray-900">
+                        {% if order.shipping_address %}
+                            {{ order.shipping_address }}
+                        {% else %}
+                            Address not specified
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="bg-white rounded-lg shadow mb-4">
+        <div class="px-4 py-3 border-b border-gray-200">
+            <h3 class="text-base font-medium text-gray-900">Order Summary</h3>
+        </div>
+        <div class="px-4 py-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <h4 class="text-xs font-medium text-gray-600">Payment Method</h4>
+                    <p class="mt-1 text-sm text-gray-900">
+                        {% if order.payment_method %}
+                            {{ order.payment_method|title }}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-medium text-gray-600">Payment Status</h4>
+                    <p class="mt-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if order.payment_completed %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                            {% if order.payment_completed %}Completed{% else %}Pending{% endif %}
+                        </span>
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-medium text-gray-600">Total Amount</h4>
+                    <p class="mt-1 text-lg font-semibold text-gray-900">GHS {{ order.total_price|intcomma }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="bg-white rounded-lg shadow mb-4">
+        <div class="px-4 py-3 border-b border-gray-200">
+            <h3 class="text-base font-medium text-gray-900">Order Items</h3>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for item in order.order_products.all %}
+            <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex-shrink-0">
+                    {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.product.name }}"
+                         class="w-16 h-16 object-cover rounded-lg">
+                    {% else %}
+                    <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900">{{ item.product.name }}</h4>
+                            <p class="text-xs text-gray-500">{{ item.product.description|truncatewords:20 }}</p>
+                            <p class="text-xs text-gray-500 mt-1">Quantity: {{ item.quantity }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900">GHS {{ item.price_at_purchase|intcomma }}</p>
+                            <p class="text-xs text-gray-500">Total: GHS {{ item.price_at_purchase|multiply:item.quantity|intcomma }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Order Total -->
+        <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sticky bottom-16 z-20">
+            <span class="text-lg font-medium text-gray-900">Order Total</span>
+            <span class="text-2xl font-bold text-gray-900">GHS {{ order.total_price|intcomma }}</span>
+        </div>
+    </div>
+
+    <!-- Confirmation Modals -->
+    {% if order.status == 'ordered' %}
+    <!-- Mark Shipped Modal -->
+    <div id="confirm-shipped-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full bg-black bg-opacity-50">
+        <div class="relative p-4 w-full max-w-md max-h-full">
+            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                        Confirm Order Status Update
+                    </h3>
+                    <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="confirm-shipped-modal">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-4 md:p-5">
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">
+                        Are you sure you want to mark Order #{{ order.id }} as shipped?
+                    </p>
+                    <div class="flex items-center justify-end space-x-2">
+                        <button type="button" data-modal-hide="confirm-shipped-modal" class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                            Cancel
+                        </button>
+                        <form method="post" action="{% url 'update-order-status' order.id %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="shipped">
+                            <button type="submit" class="text-white bg-purple-600 hover:bg-purple-700 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-purple-600 dark:hover:bg-purple-700 dark:focus:ring-purple-800">
+                                Confirm
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if order.status == 'shipped' %}
+    <!-- Mark Delivered Modal -->
+    <div id="confirm-delivered-modal" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full bg-black bg-opacity-50">
+        <div class="relative p-4 w-full max-w-md max-h-full">
+            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                        Confirm Order Status Update
+                    </h3>
+                    <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="confirm-delivered-modal">
+                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-4 md:p-5">
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">
+                        Are you sure you want to mark Order #{{ order.id }} as delivered?
+                    </p>
+                    <div class="flex items-center justify-end space-x-2">
+                        <button type="button" data-modal-hide="confirm-delivered-modal" class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
+                            Cancel
+                        </button>
+                        <form method="post" action="{% url 'update-order-status' order.id %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="delivered">
+                            <button type="submit" class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">
+                                Confirm
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock content %} 

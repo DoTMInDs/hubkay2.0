@@ -1,0 +1,134 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Processing Payment - HubKay{% endblock %}
+
+{% block content %}
+{% include "core/partials/nav.html" %}
+
+<div class="min-h-screen bg-gray-50 flex flex-col justify-between py-6 px-2 sm:px-4">
+    <div class="w-full max-w-sm sm:max-w-md mx-auto space-y-6">
+        <div class="text-center">
+            <!-- Payment Processing Animation -->
+            <div class="mx-auto h-20 w-20 mb-4 flex items-center justify-center">
+                <div class="animate-spin rounded-full h-20 w-20 border-b-2 border-blue-600"></div>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
+                Processing Payment
+            </h2>
+            <p class="text-gray-600 mb-4 text-sm">
+                Please wait while we process your payment. Do not close this page or refresh.
+            </p>
+            <!-- Payment Details -->
+            <div class="bg-white rounded-xl shadow p-4 mb-4 text-left">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2">
+                    <span class="text-gray-600 text-xs sm:text-sm">Order #{{ order.id }}</span>
+                    <span class="text-lg font-semibold text-gray-900">GHS {{ order.total_price|intcomma }}</span>
+                </div>
+                <div class="border-t pt-3">
+                    <div class="flex justify-between text-xs sm:text-sm text-gray-500 mb-1">
+                        <span>Subtotal</span>
+                        <span>GHS {{ order.total_price|intcomma }}</span>
+                    </div>
+                    <div class="flex justify-between text-xs sm:text-sm text-gray-500">
+                        <span>Delivery Fee</span>
+                        <span>
+                            {% if order.total_price >= 150 %}
+                                <span class="text-green-600">Free</span>
+                            {% else %}
+                                GHS 15.00
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <!-- Progress Steps -->
+            <div class="space-y-3">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 bg-green-100 rounded-full flex items-center justify-center">
+                            <svg class="h-5 w-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">Order Placed</p>
+                        <p class="text-xs text-gray-500">Your order has been created</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                        </div>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">Processing Payment</p>
+                        <p class="text-xs text-gray-500">Verifying your payment with Paystack</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-500">Payment Confirmed</p>
+                        <p class="text-xs text-gray-500">Redirecting to confirmation page</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Security Notice -->
+            <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-2">
+                        <p class="text-xs text-blue-800">
+                            <strong>Secure Payment:</strong> Your payment information is encrypted and secure.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="w-full max-w-sm sm:max-w-md mx-auto mt-8">
+        {% include "core/partials/footer.html" %}
+    </div>
+</div>
+
+<script>
+    // Auto-refresh to check payment status
+    setTimeout(function() {
+        window.location.reload();
+    }, 5000); // Refresh every 5 seconds
+    
+    // Check payment status via AJAX
+    function checkPaymentStatus() {
+        fetch('{% url "payments:payment_status" payment.id %}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    window.location.href = '{% url "order_confirmation" %}';
+                } else if (data.status === 'failed') {
+                    window.location.href = '{% url "checkout_view" %}';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking payment status:', error);
+            });
+    }
+    
+    // Check status every 3 seconds
+    setInterval(checkPaymentStatus, 3000);
+</script>
+
+{% endblock %} 
